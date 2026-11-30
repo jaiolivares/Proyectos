@@ -1,6 +1,8 @@
 export interface Vehiculo {
   Id: number;
   IdMarcaModeloVehiculo: number;
+  Marca?: { Marca: number; Descripcion: string };
+  Modelo?: { Modelo: number; Descripcion: string };
   Ano: number;
   NumeroMotor: string;
   NumeroChasis: string;

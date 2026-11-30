@@ -1,6 +1,8 @@
 export class VehiculoDto {
   Id: number;
   IdMarcaModeloVehiculo: number;
+  Marca?: { Marca: string; Descripcion: string };
+  Modelo?: { Modelo: string; Descripcion: string };
   Ano: number;
   NumeroMotor: string;
   NumeroChasis: string;

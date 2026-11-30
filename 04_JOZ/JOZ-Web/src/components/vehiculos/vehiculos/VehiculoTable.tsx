@@ -13,29 +13,17 @@ import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import { useMemo, useState } from "react";
 import { Vehiculo } from "../../../models/vehiculos/vehiculo";
-import { EntityTableColumn } from "../shared/EntityTable";
 import { formatCurrency, formatDateLabel } from "../shared/formatters";
 
 type Props = {
   vehiculos: Vehiculo[];
+  totalCount?: number;
   onEdit: (vehiculo: Vehiculo) => void;
   onDelete: (vehiculo: Vehiculo) => void;
 };
 
-const columns: EntityTableColumn<Vehiculo>[] = [
-  { key: "id", label: "ID", render: (item) => item.Id },
-  { key: "asociacion", label: "Id marca-modelo", render: (item) => item.IdMarcaModeloVehiculo },
-  { key: "ano", label: "Año", render: (item) => item.Ano },
-  { key: "motor", label: "Motor", render: (item) => item.NumeroMotor },
-  { key: "chasis", label: "Chasis", render: (item) => item.NumeroChasis },
-  { key: "color", label: "Color", render: (item) => item.Color },
-  { key: "compra", label: "Fecha compra", render: (item) => formatDateLabel(item.FechaCompra) },
-  { key: "monto", label: "Monto compra", render: (item) => formatCurrency(item.MontoCompra) },
-  { key: "vendido", label: "Vendido", render: (item) => (item.Vendido ? "Sí" : "No") },
-];
-
-export default function VehiculoTable({ vehiculos, onEdit, onDelete }: Props) {
-  type SortField = "Id" | "IdMarcaModeloVehiculo" | "Ano" | "NumeroMotor" | "NumeroChasis" | "Color" | "FechaCompra" | "MontoCompra" | "Vendido";
+export default function VehiculoTable({ vehiculos, totalCount, onEdit, onDelete }: Props) {
+  type SortField = "Id" | "Marca" | "Ano" | "NumeroMotor" | "NumeroChasis" | "Color" | "FechaCompra" | "MontoCompra" | "Vendido";
   const [sortField, setSortField] = useState<SortField | null>(null);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
 
@@ -59,9 +47,9 @@ export default function VehiculoTable({ vehiculos, onEdit, onDelete }: Props) {
           va = a.Id;
           vb = b.Id;
           break;
-        case "IdMarcaModeloVehiculo":
-          va = a.IdMarcaModeloVehiculo;
-          vb = b.IdMarcaModeloVehiculo;
+        case "Marca":
+          va = a.Marca?.Marca ?? "";
+          vb = b.Marca?.Marca ?? "";
           break;
         case "Ano":
           va = a.Ano;
@@ -116,12 +104,12 @@ export default function VehiculoTable({ vehiculos, onEdit, onDelete }: Props) {
           <TableRow>
             <TableCell>
               <TableSortLabel active={sortField === "Id"} direction={sortField === "Id" ? sortDirection : "asc"} onClick={() => handleSort("Id")}>
-                ID
+                #
               </TableSortLabel>
             </TableCell>
             <TableCell>
-              <TableSortLabel active={sortField === "IdMarcaModeloVehiculo"} direction={sortField === "IdMarcaModeloVehiculo" ? sortDirection : "asc"} onClick={() => handleSort("IdMarcaModeloVehiculo")}>
-                Id marca-modelo
+              <TableSortLabel active={sortField === "Marca"} direction={sortField === "Marca" ? sortDirection : "asc"} onClick={() => handleSort("Marca")}>
+                Marca-Modelo
               </TableSortLabel>
             </TableCell>
             <TableCell>
@@ -166,14 +154,21 @@ export default function VehiculoTable({ vehiculos, onEdit, onDelete }: Props) {
           {sorted.length === 0 ? (
             <TableRow>
               <TableCell colSpan={10}>
-                <Typography color="text.secondary">No hay vehículos cargados. Usa el botón Agregar vehículo para crear el primero.</Typography>
+                <Typography color="text.secondary">
+                  {typeof totalCount === "number" && totalCount > 0
+                    ? "No hay vehículos que coincidan con los filtros aplicados. Ajusta o limpia los filtros para ver más resultados."
+                    : "No hay vehículos cargados. Usa el botón Agregar vehículo para crear el primero."}
+                </Typography>
               </TableCell>
             </TableRow>
           ) : (
             sorted.map((item) => (
               <TableRow key={item.Id} hover>
                 <TableCell>{item.Id}</TableCell>
-                <TableCell>{item.IdMarcaModeloVehiculo}</TableCell>
+                <TableCell>
+                  <Typography color="text.primary">{item.Marca?.Marca}</Typography>
+                  <Typography color="text.secondary">{item.Modelo?.Modelo}</Typography>
+                </TableCell>
                 <TableCell>{item.Ano}</TableCell>
                 <TableCell>{item.NumeroMotor}</TableCell>
                 <TableCell>{item.NumeroChasis}</TableCell>

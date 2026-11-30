@@ -2,8 +2,8 @@ export class TallerDto {
   Id: number;
   Nombre: string;
   IdComuna: number;
-  Direccion: string;
   Comuna?: { Codigo: string; Descripcion: string };
+  Direccion: string;
 
   constructor(Id: number, Nombre: string, IdComuna: number, Direccion: string) {
     this.Id = Id;

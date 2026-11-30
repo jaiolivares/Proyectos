@@ -37,6 +37,7 @@ export class AuthCommandService {
     // generar accestoken (refresh token) con distinto secreto y 2h de vigencia
     const accestoken = jwt.sign(payload as any, config.jwt.refreshSecret as any, { expiresIn: config.jwt.refreshExpiresIn } as any);
 
+    user.Password = "";
     return { token, accestoken, usuario: user } as LoginResponseDto;
   }
 

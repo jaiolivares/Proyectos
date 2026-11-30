@@ -44,13 +44,12 @@ export default function LeftSidebar({ variant = "permanent", open: mobileOpen = 
     if (location.pathname.startsWith("/vehiculos")) {
       return [
         { title: { label: "Mantenciones", route: "mantenciones" }, items: [{ label: "Detalle mantenciones", route: "detalle-mantenciones" }] },
-        { title: { label: "Talleres", route: "talleres" }, items: [] },
-        { title: { label: "Mis vehículos", route: "mis-vehiculos" }, items: [] },
-        {
-          title: { label: "Marcas", route: "marcas" },
-          items: [{ label: "Asociar Marca-Modelo", route: "asociar-marca-modelo" }],
-        },
+        { title: { label: "Marcas", route: "marcas" }, items: [] },
         { title: { label: "Modelos", route: "modelos" }, items: [] },
+        { title: { label: "Asociar Marca-Modelo", route: "asociar-marca-modelo" }, items: [] },
+        { title: { label: "Marcas", route: "marcas" }, items: [] },
+        { title: { label: "Mis vehículos", route: "mis-vehiculos" }, items: [] },
+        { title: { label: "Talleres", route: "talleres" }, items: [] },
       ];
     }
     return [];
