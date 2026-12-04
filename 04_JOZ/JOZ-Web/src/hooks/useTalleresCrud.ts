@@ -94,14 +94,10 @@ export function useTalleresCrud(tallerService?: ITallerService) {
       } else if (selectedTaller) {
         const updated = await service.update(selectedTaller.Id, payload);
 
-        // Si la API no devuelve la relación completa de `Comuna`, recargamos
-        // la lista completa desde el servidor para asegurar que la grilla
-        // muestre la comuna correcta asociada al `IdComuna` actualizado.
         try {
           await loadTalleres();
           setSuccess(`Taller ${updated.Nombre} actualizado correctamente.`);
         } catch (err) {
-          // Si la recarga falla, intentamos mantener el registro actualizado localmente
           const merged = { ...updated } as typeof updated;
           if (!merged.Comuna && selectedTaller.Comuna) {
             merged.Comuna = selectedTaller.Comuna;

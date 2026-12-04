@@ -30,7 +30,7 @@ export default function VehiculosMessage({ vehiculos, totalCount, loading, error
           <PageLoader label="Cargando vehículos..." />
         </Paper>
       ) : (
-        <VehiculoTable vehiculos={vehiculos} onEdit={onEdit} onDelete={onDelete} />
+        <VehiculoTable vehiculos={vehiculos} totalCount={totalCount} onEdit={onEdit} onDelete={onDelete} />
       )}
     </>
   );
