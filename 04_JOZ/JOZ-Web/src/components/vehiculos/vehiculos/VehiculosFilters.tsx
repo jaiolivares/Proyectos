@@ -26,7 +26,6 @@ interface Props {
 }
 
 export default function VehiculosFilters({ loading, submitting, onReload, onCreate, onFilterChange, marcaModeloOptions = [], anoOptions = [], motorOptions = [], chasisOptions = [], colorOptions = [] }: Props) {
-  const [id, setId] = React.useState("");
   const [marcaModelo, setMarcaModelo] = React.useState("");
   const [ano, setAno] = React.useState("");
   const [motor, setMotor] = React.useState("");
@@ -37,7 +36,6 @@ export default function VehiculosFilters({ loading, submitting, onReload, onCrea
   const [vendido, setVendido] = React.useState("");
 
   const clearFilters = () => {
-    setId("");
     setMarcaModelo("");
     setAno("");
     setMotor("");
@@ -49,49 +47,116 @@ export default function VehiculosFilters({ loading, submitting, onReload, onCrea
     onFilterChange?.({});
   };
 
-  const changeId = (value: string) => {
-    setId(value);
-    onFilterChange?.({ Id: value.trim() || undefined, MarcaModelo: marcaModelo.trim() || undefined, Ano: ano.trim() || undefined, Motor: motor.trim() || undefined, Chasis: chasis.trim() || undefined, Color: color.trim() || undefined, FechaCompra: fechaCompra.trim() || undefined, MontoCompra: montoCompra.trim() || undefined, Vendido: vendido.trim() || undefined });
-  };
-
   const changeMarcaModelo = (value: string) => {
     setMarcaModelo(value);
-    onFilterChange?.({ Id: id.trim() || undefined, MarcaModelo: value.trim() || undefined, Ano: ano.trim() || undefined, Motor: motor.trim() || undefined, Chasis: chasis.trim() || undefined, Color: color.trim() || undefined, FechaCompra: fechaCompra.trim() || undefined, MontoCompra: montoCompra.trim() || undefined, Vendido: vendido.trim() || undefined });
+    onFilterChange?.({
+      MarcaModelo: value.trim() || undefined,
+      Ano: ano.trim() || undefined,
+      Motor: motor.trim() || undefined,
+      Chasis: chasis.trim() || undefined,
+      Color: color.trim() || undefined,
+      FechaCompra: fechaCompra.trim() || undefined,
+      MontoCompra: montoCompra.trim() || undefined,
+      Vendido: vendido.trim() || undefined,
+    });
   };
 
   const changeAno = (value: string) => {
     setAno(value);
-    onFilterChange?.({ Id: id.trim() || undefined, MarcaModelo: marcaModelo.trim() || undefined, Ano: value.trim() || undefined, Motor: motor.trim() || undefined, Chasis: chasis.trim() || undefined, Color: color.trim() || undefined, FechaCompra: fechaCompra.trim() || undefined, MontoCompra: montoCompra.trim() || undefined, Vendido: vendido.trim() || undefined });
+    onFilterChange?.({
+      MarcaModelo: marcaModelo.trim() || undefined,
+      Ano: value.trim() || undefined,
+      Motor: motor.trim() || undefined,
+      Chasis: chasis.trim() || undefined,
+      Color: color.trim() || undefined,
+      FechaCompra: fechaCompra.trim() || undefined,
+      MontoCompra: montoCompra.trim() || undefined,
+      Vendido: vendido.trim() || undefined,
+    });
   };
 
   const changeMotor = (value: string) => {
     setMotor(value);
-    onFilterChange?.({ Id: id.trim() || undefined, MarcaModelo: marcaModelo.trim() || undefined, Ano: ano.trim() || undefined, Motor: value.trim() || undefined, Chasis: chasis.trim() || undefined, Color: color.trim() || undefined, FechaCompra: fechaCompra.trim() || undefined, MontoCompra: montoCompra.trim() || undefined, Vendido: vendido.trim() || undefined });
+    onFilterChange?.({
+      MarcaModelo: marcaModelo.trim() || undefined,
+      Ano: ano.trim() || undefined,
+      Motor: value.trim() || undefined,
+      Chasis: chasis.trim() || undefined,
+      Color: color.trim() || undefined,
+      FechaCompra: fechaCompra.trim() || undefined,
+      MontoCompra: montoCompra.trim() || undefined,
+      Vendido: vendido.trim() || undefined,
+    });
   };
 
   const changeChasis = (value: string) => {
     setChasis(value);
-    onFilterChange?.({ Id: id.trim() || undefined, MarcaModelo: marcaModelo.trim() || undefined, Ano: ano.trim() || undefined, Motor: motor.trim() || undefined, Chasis: value.trim() || undefined, Color: color.trim() || undefined, FechaCompra: fechaCompra.trim() || undefined, MontoCompra: montoCompra.trim() || undefined, Vendido: vendido.trim() || undefined });
+    onFilterChange?.({
+      MarcaModelo: marcaModelo.trim() || undefined,
+      Ano: ano.trim() || undefined,
+      Motor: motor.trim() || undefined,
+      Chasis: value.trim() || undefined,
+      Color: color.trim() || undefined,
+      FechaCompra: fechaCompra.trim() || undefined,
+      MontoCompra: montoCompra.trim() || undefined,
+      Vendido: vendido.trim() || undefined,
+    });
   };
 
   const changeColor = (value: string) => {
     setColor(value);
-    onFilterChange?.({ Id: id.trim() || undefined, MarcaModelo: marcaModelo.trim() || undefined, Ano: ano.trim() || undefined, Motor: motor.trim() || undefined, Chasis: chasis.trim() || undefined, Color: value.trim() || undefined, FechaCompra: fechaCompra.trim() || undefined, MontoCompra: montoCompra.trim() || undefined, Vendido: vendido.trim() || undefined });
+    onFilterChange?.({
+      MarcaModelo: marcaModelo.trim() || undefined,
+      Ano: ano.trim() || undefined,
+      Motor: motor.trim() || undefined,
+      Chasis: chasis.trim() || undefined,
+      Color: value.trim() || undefined,
+      FechaCompra: fechaCompra.trim() || undefined,
+      MontoCompra: montoCompra.trim() || undefined,
+      Vendido: vendido.trim() || undefined,
+    });
   };
 
   const changeFechaCompra = (value: string) => {
     setFechaCompra(value);
-    onFilterChange?.({ Id: id.trim() || undefined, MarcaModelo: marcaModelo.trim() || undefined, Ano: ano.trim() || undefined, Motor: motor.trim() || undefined, Chasis: chasis.trim() || undefined, Color: color.trim() || undefined, FechaCompra: value.trim() || undefined, MontoCompra: montoCompra.trim() || undefined, Vendido: vendido.trim() || undefined });
+    onFilterChange?.({
+      MarcaModelo: marcaModelo.trim() || undefined,
+      Ano: ano.trim() || undefined,
+      Motor: motor.trim() || undefined,
+      Chasis: chasis.trim() || undefined,
+      Color: color.trim() || undefined,
+      FechaCompra: value.trim() || undefined,
+      MontoCompra: montoCompra.trim() || undefined,
+      Vendido: vendido.trim() || undefined,
+    });
   };
 
   const changeMontoCompra = (value: string) => {
     setMontoCompra(value);
-    onFilterChange?.({ Id: id.trim() || undefined, MarcaModelo: marcaModelo.trim() || undefined, Ano: ano.trim() || undefined, Motor: motor.trim() || undefined, Chasis: chasis.trim() || undefined, Color: color.trim() || undefined, FechaCompra: fechaCompra.trim() || undefined, MontoCompra: value.trim() || undefined, Vendido: vendido.trim() || undefined });
+    onFilterChange?.({
+      MarcaModelo: marcaModelo.trim() || undefined,
+      Ano: ano.trim() || undefined,
+      Motor: motor.trim() || undefined,
+      Chasis: chasis.trim() || undefined,
+      Color: color.trim() || undefined,
+      FechaCompra: fechaCompra.trim() || undefined,
+      MontoCompra: value.trim() || undefined,
+      Vendido: vendido.trim() || undefined,
+    });
   };
 
   const changeVendido = (value: string) => {
     setVendido(value);
-    onFilterChange?.({ Id: id.trim() || undefined, MarcaModelo: marcaModelo.trim() || undefined, Ano: ano.trim() || undefined, Motor: motor.trim() || undefined, Chasis: chasis.trim() || undefined, Color: color.trim() || undefined, FechaCompra: fechaCompra.trim() || undefined, MontoCompra: montoCompra.trim() || undefined, Vendido: value.trim() || undefined });
+    onFilterChange?.({
+      MarcaModelo: marcaModelo.trim() || undefined,
+      Ano: ano.trim() || undefined,
+      Motor: motor.trim() || undefined,
+      Chasis: chasis.trim() || undefined,
+      Color: color.trim() || undefined,
+      FechaCompra: fechaCompra.trim() || undefined,
+      MontoCompra: montoCompra.trim() || undefined,
+      Vendido: value.trim() || undefined,
+    });
   };
 
   return (
@@ -120,7 +185,6 @@ export default function VehiculosFilters({ loading, submitting, onReload, onCrea
             alignItems: "center",
           }}
         >
-          <TextField fullWidth label="#" size="small" value={id} onChange={(e) => changeId(e.target.value)} />
           <Autocomplete freeSolo options={marcaModeloOptions} inputValue={marcaModelo} onInputChange={(_, v) => changeMarcaModelo(v)} renderInput={(params) => <TextField {...params} fullWidth label="Marca-Modelo" size="small" />} />
           <Autocomplete freeSolo options={anoOptions} inputValue={ano} onInputChange={(_, v) => changeAno(v)} renderInput={(params) => <TextField {...params} fullWidth label="Año" size="small" />} />
           <Autocomplete freeSolo options={motorOptions} inputValue={motor} onInputChange={(_, v) => changeMotor(v)} renderInput={(params) => <TextField {...params} fullWidth label="Motor" size="small" />} />
@@ -133,8 +197,8 @@ export default function VehiculosFilters({ loading, submitting, onReload, onCrea
             <MenuItem value="Sí">Sí</MenuItem>
             <MenuItem value="No">No</MenuItem>
           </TextField>
-          <Box sx={{ textAlign: { xs: "left", md: "right" } }}>
-            <Button variant="text" onClick={clearFilters} disabled={!id.trim() && !marcaModelo.trim() && !ano.trim() && !motor.trim() && !chasis.trim() && !color.trim() && !fechaCompra.trim() && !montoCompra.trim() && !vendido.trim()}>
+          <Box sx={{ textAlign: { xs: "left", md: "right" }, gridColumn: { lg: 5 } }}>
+            <Button variant="text" onClick={clearFilters} disabled={!marcaModelo.trim() && !ano.trim() && !motor.trim() && !chasis.trim() && !color.trim() && !fechaCompra.trim() && !montoCompra.trim() && !vendido.trim()}>
               Limpiar
             </Button>
           </Box>
