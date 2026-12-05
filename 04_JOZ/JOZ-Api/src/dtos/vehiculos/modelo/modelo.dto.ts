@@ -1,6 +1,7 @@
 export class ModeloDto {
   Id: number;
   IdTipoVehiculo: number;
+  TipoVehiculo?: { Tipo: string; Descripcion: string };
   Modelo: string;
   Descripcion: string;
 

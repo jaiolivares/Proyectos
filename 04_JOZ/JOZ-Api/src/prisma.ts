@@ -10,6 +10,7 @@ type PrismaClientWithAliases = PrismaClient & {
   modeloVehiculo: PrismaClient["modelovehiculo"];
   mantencion: PrismaClient["mantencion"];
   mantenciondetalle: PrismaClient["mantenciondetalle"];
+  tipoVehiculo: PrismaClient["tipovehiculo"];
 };
 
 function buildDatabaseUrl() {

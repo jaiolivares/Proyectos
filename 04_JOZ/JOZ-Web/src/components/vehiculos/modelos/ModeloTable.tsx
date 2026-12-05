@@ -22,7 +22,7 @@ type Props = {
 };
 
 export default function ModeloTable({ modelos, totalCount, onEdit, onDelete }: Props) {
-  type SortField = "Id" | "IdTipoVehiculo" | "Modelo" | "Descripcion";
+  type SortField = "Id" | "TipoVehiculo" | "Modelo" | "Descripcion";
   const [sortField, setSortField] = useState<SortField | null>(null);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
 
@@ -35,12 +35,33 @@ export default function ModeloTable({ modelos, totalCount, onEdit, onDelete }: P
     }
   };
 
-  const sortedModelos = useMemo(() => {
+  const sorted = useMemo(() => {
     if (!sortField) return modelos;
     const copy = [...modelos];
     copy.sort((a, b) => {
-      const va = a[sortField] ?? "";
-      const vb = b[sortField] ?? "";
+      let va: any;
+      let vb: any;
+      switch (sortField) {
+        case "Id":
+          va = a.Id;
+          vb = b.Id;
+          break;
+        case "TipoVehiculo":
+          va = a.TipoVehiculo?.Tipo ?? "";
+          vb = b.TipoVehiculo?.Tipo ?? "";
+          break;
+        case "Modelo":
+          va = a.Modelo ?? "";
+          vb = b.Modelo ?? "";
+          break;
+        case "Descripcion":
+          va = a.Descripcion ?? "";
+          vb = b.Descripcion ?? "";
+          break;
+        default:
+          va = "";
+          vb = "";
+      }
 
       if (typeof va === "number" && typeof vb === "number") {
         return sortDirection === "asc" ? va - vb : vb - va;
@@ -66,8 +87,8 @@ export default function ModeloTable({ modelos, totalCount, onEdit, onDelete }: P
               </TableSortLabel>
             </TableCell>
             <TableCell>
-              <TableSortLabel active={sortField === "IdTipoVehiculo"} direction={sortField === "IdTipoVehiculo" ? sortDirection : "asc"} onClick={() => handleSort("IdTipoVehiculo")}>
-                Id tipo vehículo
+              <TableSortLabel active={sortField === "TipoVehiculo"} direction={sortField === "TipoVehiculo" ? sortDirection : "asc"} onClick={() => handleSort("TipoVehiculo")}>
+                Tipo Vehículo
               </TableSortLabel>
             </TableCell>
             <TableCell>
@@ -84,7 +105,7 @@ export default function ModeloTable({ modelos, totalCount, onEdit, onDelete }: P
           </TableRow>
         </TableHead>
         <TableBody>
-          {modelos.length === 0 ? (
+          {sorted.length === 0 ? (
             <TableRow>
               <TableCell colSpan={5}>
                 <Typography color="text.secondary">
@@ -95,10 +116,10 @@ export default function ModeloTable({ modelos, totalCount, onEdit, onDelete }: P
               </TableCell>
             </TableRow>
           ) : (
-            sortedModelos.map((modelo) => (
+            sorted.map((modelo) => (
               <TableRow key={modelo.Id} hover>
                 <TableCell>{modelo.Id}</TableCell>
-                <TableCell>{modelo.IdTipoVehiculo}</TableCell>
+                <TableCell>{modelo.TipoVehiculo?.Tipo ?? ""}</TableCell>
                 <TableCell>{modelo.Modelo}</TableCell>
                 <TableCell>{modelo.Descripcion}</TableCell>
                 <TableCell align="right">
@@ -121,4 +142,3 @@ export default function ModeloTable({ modelos, totalCount, onEdit, onDelete }: P
     </TableContainer>
   );
 }
-

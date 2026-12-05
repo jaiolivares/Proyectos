@@ -19,8 +19,7 @@ export class VehiculoQueryService {
 
   public async obtenerVehiculos(): Promise<VehiculoDto[]> {
     const vehiculos = await this.vehiculoQueryRepository.obtenerVehiculos();
-    const mapped = await Promise.all(vehiculos.map((v) => this.mapVehiculo(v)));
-    return mapped;
+    return await Promise.all(vehiculos.map((v) => this.mapVehiculo(v)));
   }
 
   public async obtenerVehiculo(id: number): Promise<VehiculoDto | null> {
