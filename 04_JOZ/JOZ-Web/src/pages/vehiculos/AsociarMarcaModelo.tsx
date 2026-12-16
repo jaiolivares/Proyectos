@@ -45,15 +45,33 @@ export default function AsociarMarcaModelo() {
 
     return asociaciones.filter((asociacion) => {
       if (filterId && !includesNormalized(String(asociacion.Id), filterId)) return false;
-      if (filterMarca && !includesNormalized(String(asociacion.IdMarca), filterMarca)) return false;
-      if (filterModelo && !includesNormalized(String(asociacion.IdModelo), filterModelo)) return false;
+      if (
+        filterMarca &&
+        !includesNormalized(asociacion.Marca?.Descripcion, filterMarca) &&
+        !includesNormalized(asociacion.Marca?.Marca, filterMarca) &&
+        !includesNormalized(String(asociacion.IdMarca), filterMarca)
+      )
+        return false;
+      if (
+        filterModelo &&
+        !includesNormalized(asociacion.Modelo?.Descripcion, filterModelo) &&
+        !includesNormalized(asociacion.Modelo?.Modelo, filterModelo) &&
+        !includesNormalized(String(asociacion.IdModelo), filterModelo)
+      )
+        return false;
       return true;
     });
   }, [asociaciones, filters]);
 
   const idOptions = useMemo(() => Array.from(new Set(asociaciones.map((item) => String(item.Id)))), [asociaciones]);
-  const marcaOptions = useMemo(() => Array.from(new Set(asociaciones.map((item) => String(item.IdMarca)))), [asociaciones]);
-  const modeloOptions = useMemo(() => Array.from(new Set(asociaciones.map((item) => String(item.IdModelo)))), [asociaciones]);
+  const marcaOptions = useMemo(
+    () => Array.from(new Set(asociaciones.map((item) => item.Marca?.Descripcion || item.Marca?.Marca || String(item.IdMarca)))),
+    [asociaciones],
+  );
+  const modeloOptions = useMemo(
+    () => Array.from(new Set(asociaciones.map((item) => item.Modelo?.Descripcion || item.Modelo?.Modelo || String(item.IdModelo)))),
+    [asociaciones],
+  );
 
   return (
     <Container sx={{ py: 4 }}>

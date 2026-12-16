@@ -84,8 +84,8 @@ export default function MarcaModeloVehiculoFilters({
           }}
         >
           <Autocomplete freeSolo options={idOptions} inputValue={id} onInputChange={(_, value) => changeId(value)} renderInput={(params) => <TextField {...params} fullWidth label="ID" size="small" />} />
-          <Autocomplete freeSolo options={marcaOptions} inputValue={marca} onInputChange={(_, value) => changeMarca(value)} renderInput={(params) => <TextField {...params} fullWidth label="ID marca" size="small" />} />
-          <Autocomplete freeSolo options={modeloOptions} inputValue={modelo} onInputChange={(_, value) => changeModelo(value)} renderInput={(params) => <TextField {...params} fullWidth label="ID modelo" size="small" />} />
+          <Autocomplete freeSolo options={marcaOptions} inputValue={marca} onInputChange={(_, value) => changeMarca(value)} renderInput={(params) => <TextField {...params} fullWidth label="Marca" size="small" />} />
+          <Autocomplete freeSolo options={modeloOptions} inputValue={modelo} onInputChange={(_, value) => changeModelo(value)} renderInput={(params) => <TextField {...params} fullWidth label="Modelo" size="small" />} />
           <Box sx={{ textAlign: { xs: "left", md: "right" } }}>
             <Button variant="text" onClick={clearFilters} disabled={!id && !marca && !modelo}>
               Limpiar

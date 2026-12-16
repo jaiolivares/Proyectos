@@ -21,7 +21,7 @@ type Props = {
   onDelete: (asociacion: MarcaModeloVehiculo) => void;
 };
 
-type SortField = "Id" | "IdMarca" | "IdModelo";
+type SortField = "Id" | "Marca" | "Modelo";
 
 export default function MarcaModeloVehiculoTable({ asociaciones, totalCount, onEdit, onDelete }: Props) {
   const [sortField, setSortField] = useState<SortField | null>(null);
@@ -40,7 +40,9 @@ export default function MarcaModeloVehiculoTable({ asociaciones, totalCount, onE
     if (!sortField) return asociaciones;
 
     return [...asociaciones].sort((left, right) => {
-      const difference = left[sortField] - right[sortField];
+      const leftValue = sortField === "Id" ? String(left.Id) : left[sortField]?.Descripcion ?? "";
+      const rightValue = sortField === "Id" ? String(right.Id) : right[sortField]?.Descripcion ?? "";
+      const difference = leftValue.localeCompare(rightValue, "es", { numeric: true, sensitivity: "base" });
       return sortDirection === "asc" ? difference : -difference;
     });
   }, [asociaciones, sortField, sortDirection]);
@@ -56,13 +58,13 @@ export default function MarcaModeloVehiculoTable({ asociaciones, totalCount, onE
               </TableSortLabel>
             </TableCell>
             <TableCell>
-              <TableSortLabel active={sortField === "IdMarca"} direction={sortField === "IdMarca" ? sortDirection : "asc"} onClick={() => handleSort("IdMarca")}>
-                ID marca
+              <TableSortLabel active={sortField === "Marca"} direction={sortField === "Marca" ? sortDirection : "asc"} onClick={() => handleSort("Marca")}>
+                Marca
               </TableSortLabel>
             </TableCell>
             <TableCell>
-              <TableSortLabel active={sortField === "IdModelo"} direction={sortField === "IdModelo" ? sortDirection : "asc"} onClick={() => handleSort("IdModelo")}>
-                ID modelo
+              <TableSortLabel active={sortField === "Modelo"} direction={sortField === "Modelo" ? sortDirection : "asc"} onClick={() => handleSort("Modelo")}>
+                Modelo
               </TableSortLabel>
             </TableCell>
             <TableCell align="right">Acciones</TableCell>
@@ -83,8 +85,18 @@ export default function MarcaModeloVehiculoTable({ asociaciones, totalCount, onE
             sortedAsociaciones.map((asociacion) => (
               <TableRow key={asociacion.Id} hover>
                 <TableCell>{asociacion.Id}</TableCell>
-                <TableCell>{asociacion.IdMarca}</TableCell>
-                <TableCell>{asociacion.IdModelo}</TableCell>
+                <TableCell>
+                  <Typography color="text.primary">{asociacion.Marca?.Descripcion || asociacion.Marca?.Marca || `Marca #${asociacion.IdMarca}`}</Typography>
+                  <Typography color="text.secondary">
+                    {asociacion.Marca?.Marca ? `${asociacion.Marca.Marca} · #${asociacion.IdMarca}` : `#${asociacion.IdMarca}`}
+                  </Typography>
+                </TableCell>
+                <TableCell>
+                  <Typography color="text.primary">{asociacion.Modelo?.Descripcion || asociacion.Modelo?.Modelo || `Modelo #${asociacion.IdModelo}`}</Typography>
+                  <Typography color="text.secondary">
+                    {asociacion.Modelo?.Modelo ? `${asociacion.Modelo.Modelo} · #${asociacion.IdModelo}` : `#${asociacion.IdModelo}`}
+                  </Typography>
+                </TableCell>
                 <TableCell align="right">
                   <Tooltip title="Editar asociación">
                     <IconButton onClick={() => onEdit(asociacion)} size="small">
