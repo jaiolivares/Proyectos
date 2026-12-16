@@ -1,46 +1,101 @@
 import Container from "@mui/material/Container";
 import Stack from "@mui/material/Stack";
+import { useMemo, useState } from "react";
+import MarcaModeloVehiculoDeleteDialog from "../../components/vehiculos/marcaModeloVehiculo/MarcaModeloVehiculoDeleteDialog";
+import MarcaModeloVehiculoFilters from "../../components/vehiculos/marcaModeloVehiculo/MarcaModeloVehiculoFilters";
 import MarcaModeloVehiculoFormDialog from "../../components/vehiculos/marcaModeloVehiculo/MarcaModeloVehiculoFormDialog";
-import MarcaModeloVehiculoTable from "../../components/vehiculos/marcaModeloVehiculo/MarcaModeloVehiculoTable";
-import CrudContent from "../../components/vehiculos/shared/CrudContent";
-import CrudPageHeader from "../../components/vehiculos/shared/CrudPageHeader";
-import CrudPanel from "../../components/vehiculos/shared/CrudPanel";
-import DeleteDialog from "../../components/vehiculos/shared/DeleteDialog";
+import MarcaModeloVehiculoMessage from "../../components/vehiculos/marcaModeloVehiculo/MarcaModeloVehiculoMessage";
+import MarcaModeloVehiculoPageHeader from "../../components/vehiculos/marcaModeloVehiculo/MarcaModeloVehiculoPageHeader";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { useMarcaModeloVehiculoCrud } from "../../hooks/useMarcaModeloVehiculoCrud";
+import { includesNormalized } from "../../utils/text";
+
+type Filters = { Id?: string; IdMarca?: string; IdModelo?: string };
 
 export default function AsociarMarcaModelo() {
   const { user } = useAuthContext();
   const displayName = user?.Nombre || user?.NombreUsuario || user?.Email;
-  const { items, loading, submitting, error, success, formMode, formOpen, selectedItem, deleteTarget, loadItems, openCreateForm, openEditForm, closeForm, openDeleteDialog, closeDeleteDialog, submitForm, confirmDelete, clearSuccess } =
-    useMarcaModeloVehiculoCrud();
+  const {
+    asociaciones,
+    loading,
+    submitting,
+    error,
+    success,
+    formMode,
+    formOpen,
+    selectedAsociacion,
+    deleteTarget,
+    loadAsociaciones,
+    openCreateForm,
+    openEditForm,
+    closeForm,
+    openDeleteDialog,
+    closeDeleteDialog,
+    submitForm,
+    confirmDelete,
+    clearSuccess,
+  } = useMarcaModeloVehiculoCrud();
+
+  const [filters, setFilters] = useState<Filters>({});
+
+  const filteredAsociaciones = useMemo(() => {
+    const filterId = filters.Id ?? "";
+    const filterMarca = filters.IdMarca ?? "";
+    const filterModelo = filters.IdModelo ?? "";
+
+    return asociaciones.filter((asociacion) => {
+      if (filterId && !includesNormalized(String(asociacion.Id), filterId)) return false;
+      if (filterMarca && !includesNormalized(String(asociacion.IdMarca), filterMarca)) return false;
+      if (filterModelo && !includesNormalized(String(asociacion.IdModelo), filterModelo)) return false;
+      return true;
+    });
+  }, [asociaciones, filters]);
+
+  const idOptions = useMemo(() => Array.from(new Set(asociaciones.map((item) => String(item.Id)))), [asociaciones]);
+  const marcaOptions = useMemo(() => Array.from(new Set(asociaciones.map((item) => String(item.IdMarca)))), [asociaciones]);
+  const modeloOptions = useMemo(() => Array.from(new Set(asociaciones.map((item) => String(item.IdModelo)))), [asociaciones]);
 
   return (
     <Container sx={{ py: 4 }}>
       <Stack spacing={3}>
-        <CrudPageHeader title="Asociar Marca-Modelo" description="Administra las asociaciones entre marcas y modelos disponibles en tu API." displayName={displayName} />
-        <CrudPanel
-          title="CRUD de asociaciones"
-          description="Crea, edita, elimina y recarga asociaciones marca-modelo desde los endpoints protegidos de JOZ-Api."
-          createLabel="Agregar asociación"
+        <MarcaModeloVehiculoPageHeader displayName={displayName} />
+
+        <MarcaModeloVehiculoFilters
           loading={loading}
           submitting={submitting}
-          onReload={() => void loadItems()}
+          onReload={() => void loadAsociaciones()}
           onCreate={openCreateForm}
+          onFilterChange={setFilters}
+          idOptions={idOptions}
+          marcaOptions={marcaOptions}
+          modeloOptions={modeloOptions}
         />
-        <CrudContent loading={loading} error={error} success={success} loadingLabel="Cargando asociaciones..." onCloseSuccess={clearSuccess}>
-          <MarcaModeloVehiculoTable items={items} onEdit={openEditForm} onDelete={openDeleteDialog} />
-        </CrudContent>
+
+        <MarcaModeloVehiculoMessage
+          asociaciones={filteredAsociaciones}
+          totalCount={asociaciones.length}
+          loading={loading}
+          error={error}
+          success={success}
+          onCloseSuccess={clearSuccess}
+          onEdit={openEditForm}
+          onDelete={openDeleteDialog}
+        />
       </Stack>
 
-      <MarcaModeloVehiculoFormDialog open={formOpen} mode={formMode} item={selectedItem} loading={submitting} onClose={closeForm} onSubmit={submitForm} />
-
-      <DeleteDialog
-        open={Boolean(deleteTarget)}
-        title="Eliminar asociación"
-        item={deleteTarget}
+      <MarcaModeloVehiculoFormDialog
+        open={formOpen}
+        mode={formMode}
+        item={selectedAsociacion}
         loading={submitting}
-        getDescription={(item) => (item ? `Se eliminará la asociación #${item.Id} entre marca ${item.IdMarca} y modelo ${item.IdModelo}.` : "Selecciona una asociación válida para eliminar.")}
+        onClose={closeForm}
+        onSubmit={submitForm}
+      />
+
+      <MarcaModeloVehiculoDeleteDialog
+        open={Boolean(deleteTarget)}
+        asociacion={deleteTarget}
+        loading={submitting}
         onClose={closeDeleteDialog}
         onConfirm={confirmDelete}
       />

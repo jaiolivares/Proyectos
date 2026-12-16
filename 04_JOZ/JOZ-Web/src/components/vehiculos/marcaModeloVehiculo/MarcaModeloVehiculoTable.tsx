@@ -1,20 +1,107 @@
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import IconButton from "@mui/material/IconButton";
+import Paper from "@mui/material/Paper";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import TableSortLabel from "@mui/material/TableSortLabel";
+import Tooltip from "@mui/material/Tooltip";
+import Typography from "@mui/material/Typography";
+import { useMemo, useState } from "react";
 import { MarcaModeloVehiculo } from "../../../models/vehiculos/marcaModeloVehiculo";
-import EntityTable, { EntityTableColumn } from "../shared/EntityTable";
 
 type Props = {
-  items: MarcaModeloVehiculo[];
-  onEdit: (item: MarcaModeloVehiculo) => void;
-  onDelete: (item: MarcaModeloVehiculo) => void;
+  asociaciones: MarcaModeloVehiculo[];
+  totalCount?: number;
+  onEdit: (asociacion: MarcaModeloVehiculo) => void;
+  onDelete: (asociacion: MarcaModeloVehiculo) => void;
 };
 
-const columns: EntityTableColumn<MarcaModeloVehiculo>[] = [
-  { key: "id", label: "ID", render: (item) => item.Id },
-  { key: "marca", label: "Id marca", render: (item) => item.IdMarca },
-  { key: "modelo", label: "Id modelo", render: (item) => item.IdModelo },
-];
+type SortField = "Id" | "IdMarca" | "IdModelo";
 
-export default function MarcaModeloVehiculoTable({ items, onEdit, onDelete }: Props) {
+export default function MarcaModeloVehiculoTable({ asociaciones, totalCount, onEdit, onDelete }: Props) {
+  const [sortField, setSortField] = useState<SortField | null>(null);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
+
+  const handleSort = (field: SortField) => {
+    if (sortField === field) {
+      setSortDirection((direction) => (direction === "asc" ? "desc" : "asc"));
+    } else {
+      setSortField(field);
+      setSortDirection("asc");
+    }
+  };
+
+  const sortedAsociaciones = useMemo(() => {
+    if (!sortField) return asociaciones;
+
+    return [...asociaciones].sort((left, right) => {
+      const difference = left[sortField] - right[sortField];
+      return sortDirection === "asc" ? difference : -difference;
+    });
+  }, [asociaciones, sortField, sortDirection]);
+
   return (
-    <EntityTable items={items} columns={columns} emptyText="No hay asociaciones cargadas. Usa el botón Agregar asociación para crear la primera." editLabel="Editar asociación" deleteLabel="Eliminar asociación" onEdit={onEdit} onDelete={onDelete} />
+    <TableContainer component={Paper} elevation={0} variant="outlined" sx={{ width: "100%", overflowX: "auto" }}>
+      <Table sx={{ minWidth: "max-content" }}>
+        <TableHead>
+          <TableRow>
+            <TableCell>
+              <TableSortLabel active={sortField === "Id"} direction={sortField === "Id" ? sortDirection : "asc"} onClick={() => handleSort("Id")}>
+                #
+              </TableSortLabel>
+            </TableCell>
+            <TableCell>
+              <TableSortLabel active={sortField === "IdMarca"} direction={sortField === "IdMarca" ? sortDirection : "asc"} onClick={() => handleSort("IdMarca")}>
+                ID marca
+              </TableSortLabel>
+            </TableCell>
+            <TableCell>
+              <TableSortLabel active={sortField === "IdModelo"} direction={sortField === "IdModelo" ? sortDirection : "asc"} onClick={() => handleSort("IdModelo")}>
+                ID modelo
+              </TableSortLabel>
+            </TableCell>
+            <TableCell align="right">Acciones</TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {asociaciones.length === 0 ? (
+            <TableRow>
+              <TableCell colSpan={4}>
+                <Typography color="text.secondary">
+                  {typeof totalCount === "number" && totalCount > 0
+                    ? "No hay asociaciones que coincidan con los filtros aplicados. Ajusta o limpia los filtros para ver más resultados."
+                    : "No hay asociaciones cargadas. Usa el botón Agregar asociación para crear la primera."}
+                </Typography>
+              </TableCell>
+            </TableRow>
+          ) : (
+            sortedAsociaciones.map((asociacion) => (
+              <TableRow key={asociacion.Id} hover>
+                <TableCell>{asociacion.Id}</TableCell>
+                <TableCell>{asociacion.IdMarca}</TableCell>
+                <TableCell>{asociacion.IdModelo}</TableCell>
+                <TableCell align="right">
+                  <Tooltip title="Editar asociación">
+                    <IconButton onClick={() => onEdit(asociacion)} size="small">
+                      <EditOutlinedIcon fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                  <Tooltip title="Eliminar asociación">
+                    <IconButton onClick={() => onDelete(asociacion)} size="small" color="error">
+                      <DeleteOutlineIcon fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                </TableCell>
+              </TableRow>
+            ))
+          )}
+        </TableBody>
+      </Table>
+    </TableContainer>
   );
 }
