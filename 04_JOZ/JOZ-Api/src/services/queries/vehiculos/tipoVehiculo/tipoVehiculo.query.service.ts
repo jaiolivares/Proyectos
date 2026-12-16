@@ -1,4 +1,5 @@
 import { TipoVehiculoDto } from "../../../../dtos/vehiculos/tipoVehiculo/tipoVehiculo.dto";
+import { TipoVehiculoModel } from "../../../../models/vehiculos/tipoVehiculo.model";
 import { TipoVehiculoQueryRepository } from "../../../../repositories/queries/vehiculos/tipoVehiculo/tipoVehiculo.query.repository";
 
 export class TipoVehiculoQueryService {
@@ -8,6 +9,11 @@ export class TipoVehiculoQueryService {
     this.tipoVehiculoQueryRepository = tipoVehiculoQueryRepository ?? new TipoVehiculoQueryRepository();
   }
 
+  public async obtenerTiposVehiculo(): Promise<TipoVehiculoDto[]> {
+    const tipos = await this.tipoVehiculoQueryRepository.obtenerTiposVehiculo();
+    return tipos.map((tipo) => this.mapTipoVehiculo(tipo));
+  }
+
   public async obtenerTipoVehiculo(id: number): Promise<TipoVehiculoDto | null> {
     const tipoVehiculo = await this.tipoVehiculoQueryRepository.obtenerTipoVehiculo(id);
 
@@ -15,10 +21,10 @@ export class TipoVehiculoQueryService {
       return null;
     }
 
-    return await this.mapTipoVehiculo(tipoVehiculo);
+    return this.mapTipoVehiculo(tipoVehiculo);
   }
 
-  private async mapTipoVehiculo(record: any): Promise<TipoVehiculoDto> {
+  private mapTipoVehiculo(record: TipoVehiculoModel): TipoVehiculoDto {
     return {
       Id: record.Id,
       Tipo: record.Tipo,

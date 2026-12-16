@@ -10,6 +10,7 @@ import marcaRoutes from "./vehiculos/marca.routes";
 import marcaModeloVehiculoRoutes from "./vehiculos/marcaModeloVehiculo.routes";
 import modeloRoutes from "./vehiculos/modelo.routes";
 import tallerRoutes from "./vehiculos/taller.routes";
+import tipoVehiculoRoutes from "./vehiculos/tipoVehiculo.routes";
 import vehiculoRoutes from "./vehiculos/vehiculo.routes";
 
 export const setRoutes = (app: Express) => {
@@ -22,6 +23,7 @@ export const setRoutes = (app: Express) => {
   app.use("/api/marca", authMiddleware, marcaRoutes);
   app.use("/api/modelo", authMiddleware, modeloRoutes);
   app.use("/api/taller", authMiddleware, tallerRoutes);
+  app.use("/api/tipoVehiculo", authMiddleware, tipoVehiculoRoutes);
   app.use("/api/mantencion", authMiddleware, mantencionRoutes);
   app.use("/api/mantencionDetalle", authMiddleware, mantencionDetalleRoutes);
 };

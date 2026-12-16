@@ -43,6 +43,20 @@ npm start
 ```
 La API estará disponible en `http://localhost:3000` (o el puerto configurado en las variables de entorno).
 
+## Tipos de vehículo
+
+Las rutas de `/api/tipoVehiculo` requieren un token Bearer:
+
+| Método | Ruta | Operación |
+| --- | --- | --- |
+| GET | `/obtenerTodos` | Listar tipos; responde 404 si no hay registros. |
+| GET | `/obtenerPorId/:id` | Consultar un tipo por ID. |
+| POST | `/crear` | Crear un tipo. |
+| PATCH | `/actualizar/:id` | Actualizar uno o más campos. |
+| DELETE | `/eliminar/:id` | Eliminar un tipo. |
+
+Para crear, envía `Tipo` (texto no vacío, hasta 20 caracteres) y `Descripcion` (texto, hasta 60 caracteres). En PATCH ambos campos son opcionales, pero se debe enviar al menos uno. Las respuestas usan `EjecucionCorrecta`, `Mensaje` y `Dato`.
+
 ## Pruebas
 Para ejecutar las pruebas, utiliza el siguiente comando:
 ```
