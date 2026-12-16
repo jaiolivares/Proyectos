@@ -10,7 +10,7 @@ import { useAuthContext } from "../../contexts/AuthContext";
 import { useMarcaModeloVehiculoCrud } from "../../hooks/useMarcaModeloVehiculoCrud";
 import { includesNormalized } from "../../utils/text";
 
-type Filters = { Id?: string; IdMarca?: string; IdModelo?: string };
+type Filters = { Marca?: string; Modelo?: string };
 
 export default function AsociarMarcaModelo() {
   const { user } = useAuthContext();
@@ -39,12 +39,10 @@ export default function AsociarMarcaModelo() {
   const [filters, setFilters] = useState<Filters>({});
 
   const filteredAsociaciones = useMemo(() => {
-    const filterId = filters.Id ?? "";
-    const filterMarca = filters.IdMarca ?? "";
-    const filterModelo = filters.IdModelo ?? "";
+    const filterMarca = filters.Marca ?? "";
+    const filterModelo = filters.Modelo ?? "";
 
     return asociaciones.filter((asociacion) => {
-      if (filterId && !includesNormalized(String(asociacion.Id), filterId)) return false;
       if (
         filterMarca &&
         !includesNormalized(asociacion.Marca?.Descripcion, filterMarca) &&
@@ -63,7 +61,6 @@ export default function AsociarMarcaModelo() {
     });
   }, [asociaciones, filters]);
 
-  const idOptions = useMemo(() => Array.from(new Set(asociaciones.map((item) => String(item.Id)))), [asociaciones]);
   const marcaOptions = useMemo(
     () => Array.from(new Set(asociaciones.map((item) => item.Marca?.Descripcion || item.Marca?.Marca || String(item.IdMarca)))),
     [asociaciones],
@@ -84,7 +81,6 @@ export default function AsociarMarcaModelo() {
           onReload={() => void loadAsociaciones()}
           onCreate={openCreateForm}
           onFilterChange={setFilters}
-          idOptions={idOptions}
           marcaOptions={marcaOptions}
           modeloOptions={modeloOptions}
         />
