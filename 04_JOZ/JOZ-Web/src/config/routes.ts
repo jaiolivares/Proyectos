@@ -8,6 +8,7 @@ export const ROUTE_PATHS = {
   vehiculosDetalleMantenciones: "/vehiculos/detalle-mantenciones",
   vehiculosMisVehiculos: "/vehiculos/mis-vehiculos",
   vehiculosMarcas: "/vehiculos/marcas",
+  vehiculosTiposVehiculo: "/vehiculos/tipos-vehiculo",
   vehiculosModelos: "/vehiculos/modelos",
   vehiculosAsociarMarcaModelo: "/vehiculos/asociar-marca-modelo",
 } as const;
@@ -62,6 +63,11 @@ export const APP_ROUTES: Record<string, AppRoute> = {
   vehiculosMarcas: {
     path: ROUTE_PATHS.vehiculosMarcas,
     label: "Marcas",
+    breadcrumbClickable: true,
+  },
+  vehiculosTiposVehiculo: {
+    path: ROUTE_PATHS.vehiculosTiposVehiculo,
+    label: "Tipos de vehículo",
     breadcrumbClickable: true,
   },
   vehiculosModelos: {

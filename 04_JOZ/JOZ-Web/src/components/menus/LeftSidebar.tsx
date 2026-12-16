@@ -49,7 +49,7 @@ export default function LeftSidebar({ variant = "permanent", open: mobileOpen = 
         { title: { label: "Asociar Marca-Modelo", route: "asociar-marca-modelo" }, items: [] },
         { title: { label: "Modelos", route: "modelos" }, items: [] },
         { title: { label: "Marcas", route: "marcas" }, items: [] },
-        { title: { label: "Tipos de Vehículo", route: "tipo-vehiculo" }, items: [] },
+        { title: { label: "Tipos de Vehículo", route: "tipos-vehiculo" }, items: [] },
       ];
     }
     return [];

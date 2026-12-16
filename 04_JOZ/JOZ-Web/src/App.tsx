@@ -20,6 +20,7 @@ const MantencionDetalles = React.lazy(() => import("./pages/vehiculos/Mantencion
 const Mantenciones = React.lazy(() => import("./pages/vehiculos/Mantenciones"));
 const MisVehiculos = React.lazy(() => import("./pages/vehiculos/MisVehiculos"));
 const Talleres = React.lazy(() => import("./pages/vehiculos/Talleres"));
+const TiposVehiculo = React.lazy(() => import("./pages/vehiculos/TiposVehiculo"));
 const Vehiculos = React.lazy(() => import("./pages/vehiculos/Vehiculos"));
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -107,6 +108,14 @@ function MainRoutes() {
           element={
             <ProtectedRoute>
               <Marcas />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={ROUTE_PATHS.vehiculosTiposVehiculo}
+          element={
+            <ProtectedRoute>
+              <TiposVehiculo />
             </ProtectedRoute>
           }
         />
