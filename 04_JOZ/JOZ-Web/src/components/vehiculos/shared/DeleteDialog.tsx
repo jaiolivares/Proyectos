@@ -1,4 +1,5 @@
 import Button from "@mui/material/Button";
+import Alert from "@mui/material/Alert";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
@@ -11,16 +12,18 @@ interface Props<TItem extends CrudEntity> {
   title: string;
   item?: TItem | null;
   loading?: boolean;
+  error?: string | null;
   getDescription: (item?: TItem | null) => string;
   onClose: () => void;
   onConfirm: () => Promise<void>;
 }
 
-export default function DeleteDialog<TItem extends CrudEntity>({ open, title, item, loading, getDescription, onClose, onConfirm }: Props<TItem>) {
+export default function DeleteDialog<TItem extends CrudEntity>({ open, title, item, loading, error, getDescription, onClose, onConfirm }: Props<TItem>) {
   return (
     <Dialog open={open} onClose={loading ? undefined : onClose} fullWidth maxWidth="xs">
       <DialogTitle>{title}</DialogTitle>
       <DialogContent>
+        {error && <Alert severity="error">{error}</Alert>}
         <Typography>{getDescription(item)}</Typography>
       </DialogContent>
       <DialogActions>

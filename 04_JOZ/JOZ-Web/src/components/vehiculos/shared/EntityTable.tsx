@@ -28,9 +28,11 @@ interface Props<TItem extends CrudEntity> {
   deleteLabel: string;
   onEdit: (item: TItem) => void;
   onDelete: (item: TItem) => void;
+  firstRow?: ReactNode;
+  actionsDisabled?: boolean;
 }
 
-export default function EntityTable<TItem extends CrudEntity>({ items, columns, emptyText, editLabel, deleteLabel, onEdit, onDelete }: Props<TItem>) {
+export default function EntityTable<TItem extends CrudEntity>({ items, columns, emptyText, editLabel, deleteLabel, onEdit, onDelete, firstRow, actionsDisabled }: Props<TItem>) {
   return (
     <TableContainer component={Paper} elevation={0} variant="outlined" sx={{ width: "100%", overflowX: "auto" }}>
       <Table sx={{ minWidth: "max-content" }}>
@@ -45,7 +47,8 @@ export default function EntityTable<TItem extends CrudEntity>({ items, columns, 
           </TableRow>
         </TableHead>
         <TableBody>
-          {items.length === 0 ? (
+          {firstRow}
+          {items.length === 0 && !firstRow ? (
             <TableRow>
               <TableCell colSpan={columns.length + 1}>
                 <Typography color="text.secondary">{emptyText}</Typography>
@@ -61,12 +64,12 @@ export default function EntityTable<TItem extends CrudEntity>({ items, columns, 
                 ))}
                 <TableCell align="right">
                   <Tooltip title={editLabel}>
-                    <IconButton onClick={() => onEdit(item)} size="small">
+                    <IconButton onClick={() => onEdit(item)} size="small" disabled={actionsDisabled}>
                       <EditOutlinedIcon fontSize="small" />
                     </IconButton>
                   </Tooltip>
                   <Tooltip title={deleteLabel}>
-                    <IconButton onClick={() => onDelete(item)} size="small" color="error">
+                    <IconButton onClick={() => onDelete(item)} size="small" color="error" disabled={actionsDisabled}>
                       <DeleteOutlineIcon fontSize="small" />
                     </IconButton>
                   </Tooltip>

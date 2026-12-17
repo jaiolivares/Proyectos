@@ -109,7 +109,7 @@ export default function MarcaModeloVehiculoFormDialog({ open, mode, item, loadin
               options={marcas}
               value={selectedMarca}
               isOptionEqualToValue={(option, value) => option.Id === value.Id}
-              getOptionLabel={(option) => `${option.Marca} (#${option.Id})`}
+              getOptionLabel={(option) => `${option.Marca}`}
               noOptionsText="No hay marcas disponibles"
               onChange={(_, value) => {
                 setFormValues((prev) => ({ ...prev, IdMarca: value ? String(value.Id) : "" }));
@@ -120,7 +120,7 @@ export default function MarcaModeloVehiculoFormDialog({ open, mode, item, loadin
               options={modelos}
               value={selectedModelo}
               isOptionEqualToValue={(option, value) => option.Id === value.Id}
-              getOptionLabel={(option) => `${option.Modelo} (#${option.Id})`}
+              getOptionLabel={(option) => `${option.Modelo}`}
               noOptionsText="No hay modelos disponibles"
               onChange={(_, value) => {
                 setFormValues((prev) => ({ ...prev, IdModelo: value ? String(value.Id) : "" }));

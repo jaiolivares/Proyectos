@@ -152,7 +152,7 @@ export default function VehiculoFormDialog({ open, mode, vehiculo, loading, onCl
               options={relations}
               value={selectedRelation}
               isOptionEqualToValue={(option, value) => option.Id === value.Id}
-              getOptionLabel={(option) => `#${option.Id} · Marca ${option.IdMarca} / Modelo ${option.IdModelo}`}
+              getOptionLabel={(option) => `${option.Marca?.Marca} / ${option.Modelo?.Modelo}`}
               noOptionsText="No hay asociaciones disponibles"
               onChange={(_, value) => {
                 setFormValues((prev) => ({ ...prev, IdMarcaModeloVehiculo: value ? String(value.Id) : "" }));

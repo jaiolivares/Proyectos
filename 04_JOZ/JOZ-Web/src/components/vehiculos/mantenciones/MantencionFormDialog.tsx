@@ -148,7 +148,7 @@ export default function MantencionFormDialog({ open, mode, mantencion, userId, l
               options={vehiculos}
               value={selectedVehiculo}
               isOptionEqualToValue={(option, value) => option.Id === value.Id}
-              getOptionLabel={(option) => `Vehículo #${option.Id} · ${option.Ano} · ${option.NumeroMotor}`}
+              getOptionLabel={(option) => `${option.Marca?.Marca ?? ""} ${option.Modelo?.Modelo ?? ""}`}
               noOptionsText="No hay vehículos disponibles"
               onChange={(_, value) => {
                 setFormValues((prev) => ({ ...prev, IdVehiculo: value ? String(value.Id) : "" }));
@@ -159,7 +159,7 @@ export default function MantencionFormDialog({ open, mode, mantencion, userId, l
               options={talleres}
               value={selectedTaller}
               isOptionEqualToValue={(option, value) => option.Id === value.Id}
-              getOptionLabel={(option) => `${option.Nombre} (#${option.Id})`}
+              getOptionLabel={(option) => `${option.Nombre}`}
               noOptionsText="No hay talleres disponibles"
               onChange={(_, value) => {
                 setFormValues((prev) => ({ ...prev, IdTaller: value ? String(value.Id) : "" }));

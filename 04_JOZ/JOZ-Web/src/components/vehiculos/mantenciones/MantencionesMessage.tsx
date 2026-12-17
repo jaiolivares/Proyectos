@@ -13,9 +13,10 @@ interface Props {
   onCloseSuccess: () => void;
   onEdit: (mantencion: Mantencion) => void;
   onDelete: (mantencion: Mantencion) => void;
+  onViewDetails: (mantencion: Mantencion) => void;
 }
 
-export default function MantencionesMessage({ mantenciones, totalCount, loading, error, success, onCloseSuccess, onEdit, onDelete }: Props) {
+export default function MantencionesMessage({ mantenciones, totalCount, loading, error, success, onCloseSuccess, onEdit, onDelete, onViewDetails }: Props) {
   return (
     <>
       {error && <Alert severity="error">{error}</Alert>}
@@ -30,7 +31,7 @@ export default function MantencionesMessage({ mantenciones, totalCount, loading,
           <PageLoader label="Cargando mantenciones..." />
         </Paper>
       ) : (
-        <MantencionTable mantenciones={mantenciones} totalCount={totalCount} onEdit={onEdit} onDelete={onDelete} />
+        <MantencionTable mantenciones={mantenciones} totalCount={totalCount} onEdit={onEdit} onDelete={onDelete} onViewDetails={onViewDetails} />
       )}
     </>
   );

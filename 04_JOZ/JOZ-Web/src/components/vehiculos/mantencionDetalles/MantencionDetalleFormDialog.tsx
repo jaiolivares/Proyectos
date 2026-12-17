@@ -23,7 +23,9 @@ type Props = {
   open: boolean;
   mode: "create" | "edit";
   item?: MantencionDetalle | null;
+  mantencionId?: number;
   loading?: boolean;
+  submitError?: string | null;
   onClose: () => void;
   onSubmit: (payload: MantencionDetallePayload) => Promise<void>;
 };
@@ -48,17 +50,18 @@ function mapItemToFormValues(item?: MantencionDetalle | null): FormValues {
   };
 }
 
-export default function MantencionDetalleFormDialog({ open, mode, item, loading, onClose, onSubmit }: Props) {
+export default function MantencionDetalleFormDialog({ open, mode, item, mantencionId: fixedMantencionId, loading, submitError, onClose, onSubmit }: Props) {
   const mantencionService = useMemo(() => new MantencionService(), []);
   const [formValues, setFormValues] = useState<FormValues>(emptyForm);
   const [mantenciones, setMantenciones] = useState<Mantencion[]>([]);
   const [optionsError, setOptionsError] = useState<string | null>(null);
+  const [loadingMantenciones, setLoadingMantenciones] = useState(true);
 
   useEffect(() => {
     if (open) {
-      setFormValues(mapItemToFormValues(item));
+      setFormValues({ ...mapItemToFormValues(item), ...(fixedMantencionId != null ? { IdMantencion: String(fixedMantencionId) } : {}) });
     }
-  }, [open, item]);
+  }, [open, item, fixedMantencionId]);
 
   useEffect(() => {
     if (!open) {
@@ -67,6 +70,7 @@ export default function MantencionDetalleFormDialog({ open, mode, item, loading,
 
     const loadOptions = async () => {
       setOptionsError(null);
+      setLoadingMantenciones(true);
 
       try {
         const data = await mantencionService.fetchAll();
@@ -74,6 +78,8 @@ export default function MantencionDetalleFormDialog({ open, mode, item, loading,
       } catch (error: any) {
         setMantenciones([]);
         setOptionsError(error?.message || "No fue posible cargar las mantenciones");
+      } finally {
+        setLoadingMantenciones(false);
       }
     };
 
@@ -113,9 +119,14 @@ export default function MantencionDetalleFormDialog({ open, mode, item, loading,
         <DialogContent>
           <Stack spacing={2} sx={{ mt: 1 }}>
             {optionsError && <Alert severity="error">{optionsError}</Alert>}
+            {submitError && <Alert severity="error">{submitError}</Alert>}
+            {!loadingMantenciones && !optionsError && fixedMantencionId != null && !selectedMantencion && (
+              <Alert severity="error">No se encontró la mantención seleccionada.</Alert>
+            )}
             <Autocomplete
               options={mantenciones}
               value={selectedMantencion}
+              disabled={fixedMantencionId != null}
               isOptionEqualToValue={(option, value) => option.Id === value.Id}
               getOptionLabel={(option) => `Mantención #${option.Id} · ${option.Servicio}`}
               noOptionsText="No hay mantenciones disponibles"

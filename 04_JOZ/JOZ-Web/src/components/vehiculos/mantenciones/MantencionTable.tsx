@@ -1,5 +1,6 @@
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import ListAltIcon from "@mui/icons-material/ListAlt";
 import IconButton from "@mui/material/IconButton";
 import Paper from "@mui/material/Paper";
 import Table from "@mui/material/Table";
@@ -20,11 +21,12 @@ type Props = {
   totalCount?: number;
   onEdit: (mantencion: Mantencion) => void;
   onDelete: (mantencion: Mantencion) => void;
+  onViewDetails: (mantencion: Mantencion) => void;
 };
 
 type SortField = "Id" | "IdVehiculo" | "Fecha" | "IdTaller" | "Servicio" | "MontoTotal";
 
-export default function MantencionTable({ mantenciones, totalCount, onEdit, onDelete }: Props) {
+export default function MantencionTable({ mantenciones, totalCount, onEdit, onDelete, onViewDetails }: Props) {
   const [sortField, setSortField] = useState<SortField | null>(null);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
 
@@ -126,6 +128,11 @@ export default function MantencionTable({ mantenciones, totalCount, onEdit, onDe
                 <TableCell>{formatCurrency(mantencion.MontoTotal)}</TableCell>
                 <TableCell>{mantencion.Kilometraje ?? "-"}</TableCell>
                 <TableCell align="right">
+                  <Tooltip title="Ver detalles">
+                    <IconButton aria-label="Ver detalles" onClick={() => onViewDetails(mantencion)} size="small">
+                      <ListAltIcon fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
                   <Tooltip title="Editar mantención">
                     <IconButton onClick={() => onEdit(mantencion)} size="small">
                       <EditOutlinedIcon fontSize="small" />

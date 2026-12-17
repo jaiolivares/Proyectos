@@ -1,6 +1,7 @@
 import Container from "@mui/material/Container";
 import Stack from "@mui/material/Stack";
 import { useMemo, useState } from "react";
+import MantencionDetallesDialog from "../../components/vehiculos/mantencionDetalles/MantencionDetallesDialog";
 import MantencionDeleteDialog from "../../components/vehiculos/mantenciones/MantencionDeleteDialog";
 import MantencionFormDialog from "../../components/vehiculos/mantenciones/MantencionFormDialog";
 import MantencionesFilters, { MantencionesFiltersValue } from "../../components/vehiculos/mantenciones/MantencionesFilters";
@@ -23,13 +24,31 @@ function tallerLabel(mantencion: Mantencion) {
 export default function Mantenciones() {
   const { user } = useAuthContext();
   const displayName = user?.Nombre || user?.NombreUsuario || user?.Email;
-  const { mantenciones, loading, submitting, error, success, formMode, formOpen, selectedMantencion, deleteTarget, loadMantenciones, openCreateForm, openEditForm, closeForm, openDeleteDialog, closeDeleteDialog, submitForm, confirmDelete, clearSuccess } =
-    useMantencionesCrud();
+  const {
+    mantenciones,
+    loading,
+    submitting,
+    error,
+    success,
+    formMode,
+    formOpen,
+    selectedMantencion,
+    deleteTarget,
+    loadMantenciones,
+    openCreateForm,
+    openEditForm,
+    closeForm,
+    openDeleteDialog,
+    closeDeleteDialog,
+    submitForm,
+    confirmDelete,
+    clearSuccess,
+  } = useMantencionesCrud();
   const [filters, setFilters] = useState<MantencionesFiltersValue>({});
+  const [detailTarget, setDetailTarget] = useState<Mantencion | null>(null);
 
   const filteredMantenciones = useMemo(() => {
     return mantenciones.filter((mantencion) => {
-      if (filters.Id && !includesNormalized(String(mantencion.Id), filters.Id)) return false;
       if (filters.Servicio && !includesNormalized(mantencion.Servicio, filters.Servicio)) return false;
       if (filters.IdVehiculo && !includesNormalized(vehiculoLabel(mantencion), filters.IdVehiculo)) return false;
       if (filters.IdTaller && !includesNormalized(tallerLabel(mantencion), filters.IdTaller)) return false;
@@ -37,7 +56,6 @@ export default function Mantenciones() {
       if (filters.MontoTotal && !includesNormalized(`${mantencion.MontoTotal} ${formatCurrency(mantencion.MontoTotal)}`, filters.MontoTotal)) return false;
       if (filters.Kilometraje && !includesNormalized(mantencion.Kilometraje == null ? "" : String(mantencion.Kilometraje), filters.Kilometraje)) return false;
       if (filters.Boleta && !includesNormalized(mantencion.Boleta ?? "", filters.Boleta)) return false;
-      if (filters.IdUsuarioCreacion && !includesNormalized(String(mantencion.IdUsuarioCreacion), filters.IdUsuarioCreacion)) return false;
       return true;
     });
   }, [mantenciones, filters]);
@@ -66,20 +84,30 @@ export default function Mantenciones() {
           servicioOptions={servicioOptions}
           vehiculoOptions={vehiculoOptions}
           tallerOptions={tallerOptions}
-          idOptions={idOptions}
           fechaOptions={fechaOptions}
           montoOptions={montoOptions}
           kilometrajeOptions={kilometrajeOptions}
           boletaOptions={boletaOptions}
-          usuarioOptions={usuarioOptions}
         />
 
-        <MantencionesMessage mantenciones={filteredMantenciones} totalCount={mantenciones.length} loading={loading} error={error} success={success} onCloseSuccess={clearSuccess} onEdit={openEditForm} onDelete={openDeleteDialog} />
+        <MantencionesMessage
+          mantenciones={filteredMantenciones}
+          totalCount={mantenciones.length}
+          loading={loading}
+          error={error}
+          success={success}
+          onCloseSuccess={clearSuccess}
+          onEdit={openEditForm}
+          onDelete={openDeleteDialog}
+          onViewDetails={setDetailTarget}
+        />
       </Stack>
 
       <MantencionFormDialog open={formOpen} mode={formMode} mantencion={selectedMantencion} userId={user?.Id} loading={submitting} onClose={closeForm} onSubmit={submitForm} />
 
       <MantencionDeleteDialog open={Boolean(deleteTarget)} mantencion={deleteTarget} loading={submitting} onClose={closeDeleteDialog} onConfirm={confirmDelete} />
+
+      {detailTarget && <MantencionDetallesDialog mantencion={detailTarget} onClose={() => setDetailTarget(null)} />}
     </Container>
   );
 }
