@@ -43,7 +43,7 @@ export default function LeftSidebar({ variant = "permanent", open: mobileOpen = 
   const menuForPath = useMemo<SidebarSection[]>(() => {
     if (location.pathname.startsWith("/vehiculos")) {
       return [
-        { title: { label: "Mantenciones", route: "mantenciones" }, items: [{ label: "Detalle mantenciones", route: "detalle-mantenciones" }] },
+        { title: { label: "Mantenciones", route: "mantenciones" }, items: [] },
         { title: { label: "Talleres", route: "talleres" }, items: [] },
         { title: { label: "Mis vehículos", route: "mis-vehiculos" }, items: [] },
         { title: { label: "Asociar Marca-Modelo", route: "asociar-marca-modelo" }, items: [] },
