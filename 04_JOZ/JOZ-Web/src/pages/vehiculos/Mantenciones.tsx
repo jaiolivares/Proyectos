@@ -14,11 +14,11 @@ import { Mantencion } from "../../models/vehiculos/mantencion";
 import { includesNormalized } from "../../utils/text";
 
 function vehiculoLabel(mantencion: Mantencion) {
-  return [mantencion.Vehiculo?.Marca, mantencion.Vehiculo?.Modelo, `#${mantencion.IdVehiculo}`].filter(Boolean).join(" ");
+  return [mantencion.Vehiculo?.Marca, mantencion.Vehiculo?.Modelo].filter(Boolean).join(" ");
 }
 
 function tallerLabel(mantencion: Mantencion) {
-  return [mantencion.Taller?.Nombre, `#${mantencion.IdTaller}`].filter(Boolean).join(" ");
+  return [mantencion.Taller?.Nombre].filter(Boolean).join(" ");
 }
 
 export default function Mantenciones() {
@@ -63,12 +63,10 @@ export default function Mantenciones() {
   const servicioOptions = useMemo(() => Array.from(new Set(mantenciones.map((mantencion) => mantencion.Servicio).filter(Boolean))), [mantenciones]);
   const vehiculoOptions = useMemo(() => Array.from(new Set(mantenciones.map(vehiculoLabel))), [mantenciones]);
   const tallerOptions = useMemo(() => Array.from(new Set(mantenciones.map(tallerLabel))), [mantenciones]);
-  const idOptions = useMemo(() => Array.from(new Set(mantenciones.map((mantencion) => String(mantencion.Id)))), [mantenciones]);
   const fechaOptions = useMemo(() => Array.from(new Set(mantenciones.map((mantencion) => formatDateLabel(mantencion.Fecha)))), [mantenciones]);
   const montoOptions = useMemo(() => Array.from(new Set(mantenciones.map((mantencion) => String(mantencion.MontoTotal)))), [mantenciones]);
   const kilometrajeOptions = useMemo(() => Array.from(new Set(mantenciones.filter((mantencion) => mantencion.Kilometraje != null).map((mantencion) => String(mantencion.Kilometraje)))), [mantenciones]);
   const boletaOptions = useMemo(() => Array.from(new Set(mantenciones.map((mantencion) => mantencion.Boleta).filter((value): value is string => Boolean(value)))), [mantenciones]);
-  const usuarioOptions = useMemo(() => Array.from(new Set(mantenciones.map((mantencion) => String(mantencion.IdUsuarioCreacion)))), [mantenciones]);
 
   return (
     <Container sx={{ py: 4 }}>
