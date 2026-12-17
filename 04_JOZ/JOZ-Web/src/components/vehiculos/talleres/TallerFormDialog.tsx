@@ -1,6 +1,5 @@
 import Alert from "@mui/material/Alert";
 import Autocomplete from "@mui/material/Autocomplete";
-import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
@@ -8,7 +7,6 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
-import Typography from "@mui/material/Typography";
 import { useEffect, useMemo, useState } from "react";
 import { Comuna } from "../../../models/ubicaciones/comuna";
 import { Taller, TallerPayload } from "../../../models/vehiculos/taller";
@@ -123,7 +121,7 @@ export default function TallerFormDialog({ open, mode, taller, loading, onClose,
               loading={loadingComunas}
               disabled={loadingComunas || comunas.length === 0}
               isOptionEqualToValue={(option, value) => option.Id === value.Id}
-              getOptionLabel={(option) => option.Descripcion}
+              getOptionLabel={(option) => `${option.Codigo} / ${option.Descripcion}`}
               noOptionsText="No hay comunas disponibles"
               loadingText="Cargando comunas..."
               onChange={(_, value) => {
@@ -132,16 +130,6 @@ export default function TallerFormDialog({ open, mode, taller, loading, onClose,
                   IdComuna: value ? String(value.Id) : "",
                 }));
               }}
-              renderOption={(props, option) => (
-                <Box component="li" {...props} key={option.Id}>
-                  <Box>
-                    <Typography variant="body1">{option.Descripcion}</Typography>
-                    <Typography variant="caption" color="text.secondary">
-                      {option.Codigo}
-                    </Typography>
-                  </Box>
-                </Box>
-              )}
               renderInput={(params) => (
                 <TextField
                   {...params}
