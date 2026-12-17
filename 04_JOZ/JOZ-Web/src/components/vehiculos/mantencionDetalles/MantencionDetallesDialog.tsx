@@ -18,7 +18,7 @@ type Props = {
 
 export default function MantencionDetallesDialog({ mantencion, onClose }: Props) {
   const { items, loading, submitting, error, success, formMode, formOpen, selectedItem, deleteTarget, loadItems, openCreateForm, openEditForm, closeForm, openDeleteDialog, closeDeleteDialog, submitForm, confirmDelete, clearSuccess } =
-    useMantencionDetallesCrud();
+    useMantencionDetallesCrud(undefined, mantencion.Id);
   const creating = formOpen && formMode === "create";
 
   return (

@@ -22,7 +22,7 @@ export default function MantencionDetalles() {
   const { user } = useAuthContext();
   const displayName = user?.Nombre || user?.NombreUsuario || user?.Email;
   const { items, loading, submitting, error, success, formMode, formOpen, selectedItem, deleteTarget, loadItems, openCreateForm, openEditForm, closeForm, openDeleteDialog, closeDeleteDialog, submitForm, confirmDelete, clearSuccess } =
-    useMantencionDetallesCrud();
+    useMantencionDetallesCrud(undefined, mantencionId ?? undefined);
   const visibleItems = mantencionId == null ? items : items.filter((item) => item.IdMantencion === mantencionId);
 
   return (

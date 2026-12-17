@@ -2,8 +2,10 @@ import { MantencionDetalleModel } from "../../../../models/vehiculos/mantencionD
 import prisma from "../../../../prisma";
 
 export class MantencionDetalleQueryRepository {
-  public async obtenerMantencionDetalles(): Promise<MantencionDetalleModel[]> {
-    const results = await prisma.mantenciondetalle.findMany();
+  public async obtenerMantencionDetalles(idMantencion?: number): Promise<MantencionDetalleModel[]> {
+    const results = await prisma.mantenciondetalle.findMany(
+      idMantencion === undefined ? undefined : { where: { IdMantencion: idMantencion } },
+    );
     return results.map((r: any) => this.mapPrismaMantencionDetalle(r));
   }
 

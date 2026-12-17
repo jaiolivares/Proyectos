@@ -116,13 +116,12 @@ export default function MantencionTable({ mantenciones, totalCount, onEdit, onDe
               <TableRow key={mantencion.Id} hover>
                 <TableCell>{mantencion.Id}</TableCell>
                 <TableCell>
-                  <Typography color="text.primary">{[mantencion.Vehiculo?.Marca, mantencion.Vehiculo?.Modelo].filter(Boolean).join(" ") || "Vehículo sin descripción"}</Typography>
-                  <Typography color="text.secondary">#{mantencion.IdVehiculo}</Typography>
+                  <Typography color="text.primary">{mantencion.Vehiculo?.Marca || "Vehículo sin descripción"}</Typography>
+                  <Typography color="text.secondary">{mantencion.Vehiculo?.Modelo}</Typography>
                 </TableCell>
                 <TableCell>{formatDateLabel(mantencion.Fecha)}</TableCell>
                 <TableCell>
                   <Typography color="text.primary">{mantencion.Taller?.Nombre || "Taller sin descripción"}</Typography>
-                  <Typography color="text.secondary">#{mantencion.IdTaller}</Typography>
                 </TableCell>
                 <TableCell>{mantencion.Servicio}</TableCell>
                 <TableCell>{formatCurrency(mantencion.MontoTotal)}</TableCell>

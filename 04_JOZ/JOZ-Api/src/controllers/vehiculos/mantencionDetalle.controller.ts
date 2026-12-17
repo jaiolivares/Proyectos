@@ -22,8 +22,14 @@ export class MantencionDetalleController {
     this.mantencionDetalleQueryService = mantencionDetalleQueryService;
   }
 
-  public async obtenerTodos(_: Request, res: Response<Respuesta<MantencionDetalleDto[]>>): Promise<Response<Respuesta<MantencionDetalleDto[]>>> {
-    const items = await this.mantencionDetalleQueryService.obtenerMantencionDetalles();
+  public async obtenerTodos(req: Request, res: Response<Respuesta<MantencionDetalleDto[]>>): Promise<Response<Respuesta<MantencionDetalleDto[]>>> {
+    const parametro = req.query.idMantencion;
+    if (parametro !== undefined && (typeof parametro !== "string" || !/^[1-9]\d*$/.test(parametro) || !Number.isSafeInteger(Number(parametro)))) {
+      return res.status(400).json(respuestaError<MantencionDetalleDto[]>("IdMantencion inválido"));
+    }
+
+    const idMantencion = parametro === undefined ? undefined : Number(parametro);
+    const items = await this.mantencionDetalleQueryService.obtenerMantencionDetalles(idMantencion);
 
     if (items.length === 0) {
       return res.status(404).json(respuestaError<MantencionDetalleDto[]>("No se encontraron detalles de mantención"));

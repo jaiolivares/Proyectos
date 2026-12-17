@@ -17,6 +17,7 @@ const detailMocks = vi.hoisted(() => ({
   fetchDetalles: vi.fn(),
   createDetalle: vi.fn(),
   fetchMantenciones: vi.fn(),
+  constructorArgs: vi.fn(),
 }));
 
 vi.mock("../../../src/contexts/AuthContext", () => ({ useAuthContext: () => ({ user: { Id: 1, Nombre: "Usuario" } }) }));
@@ -25,6 +26,9 @@ vi.mock("../../../src/components/vehiculos/mantenciones/MantencionFormDialog", (
 vi.mock("../../../src/components/vehiculos/mantenciones/MantencionDeleteDialog", () => ({ default: () => null }));
 vi.mock("../../../src/services/vehiculos/mantencionDetalle.service", () => ({
   MantencionDetalleService: class {
+    constructor(httpClient: unknown, idMantencion?: number) {
+      detailMocks.constructorArgs(httpClient, idMantencion);
+    }
     fetchAll = detailMocks.fetchDetalles;
     create = detailMocks.createDetalle;
     update = vi.fn();
@@ -95,6 +99,9 @@ describe("Mantenciones", () => {
     fireEvent.click(within(screen.getAllByRole("row")[2]).getByRole("button", { name: "Ver detalles" }));
     const dialog = screen.getByRole("dialog", { name: "Detalles de la mantención #1" });
     expect(await within(dialog).findByText("Bujía")).toBeInTheDocument();
+    expect(detailMocks.constructorArgs).toHaveBeenLastCalledWith(undefined, 1);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Recargar" }));
+    await waitFor(() => expect(detailMocks.fetchDetalles).toHaveBeenCalledTimes(2));
     expect(within(dialog).queryByText("Filtro")).not.toBeInTheDocument();
     expect(within(within(dialog).getAllByRole("row")[1]).getByText("Aceite nuevo")).toBeInTheDocument();
     expect(screen.getByTestId("location")).toHaveTextContent("/vehiculos/mantenciones");

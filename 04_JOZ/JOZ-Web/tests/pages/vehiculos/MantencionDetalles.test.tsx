@@ -6,11 +6,15 @@ const mocks = vi.hoisted(() => ({
   fetchDetalles: vi.fn(),
   createDetalle: vi.fn(),
   fetchMantenciones: vi.fn(),
+  constructorArgs: vi.fn(),
 }));
 
 vi.mock("../../../src/contexts/AuthContext", () => ({ useAuthContext: () => ({ user: { Id: 1, Nombre: "Usuario" } }) }));
 vi.mock("../../../src/services/vehiculos/mantencionDetalle.service", () => ({
   MantencionDetalleService: class {
+    constructor(httpClient: unknown, idMantencion?: number) {
+      mocks.constructorArgs(httpClient, idMantencion);
+    }
     fetchAll = mocks.fetchDetalles;
     create = mocks.createDetalle;
     update = vi.fn();
@@ -41,6 +45,7 @@ describe("MantencionDetalles", () => {
   it("filtra por mantención y crea un detalle asociado a ella", async () => {
     renderPage("/vehiculos/detalle-mantenciones?mantencionId=1");
     expect(await screen.findByText("Aceite")).toBeInTheDocument();
+    expect(mocks.constructorArgs).toHaveBeenLastCalledWith(undefined, 1);
     expect(screen.queryByText("Filtro")).not.toBeInTheDocument();
     expect(screen.getByText("Detalles de la mantención #1")).toBeInTheDocument();
 
@@ -58,6 +63,7 @@ describe("MantencionDetalles", () => {
   it("conserva el listado general sin filtro y rechaza identificadores inválidos", async () => {
     const { unmount } = renderPage("/vehiculos/detalle-mantenciones");
     expect(await screen.findByText("Aceite")).toBeInTheDocument();
+    expect(mocks.constructorArgs).toHaveBeenLastCalledWith(undefined, undefined);
     expect(screen.getByText("Filtro")).toBeInTheDocument();
     unmount();
     renderPage("/vehiculos/detalle-mantenciones?mantencionId=abc");

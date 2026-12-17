@@ -3,8 +3,8 @@ import { MantencionDetalle, MantencionDetallePayload } from "../models/vehiculos
 import { IMantencionDetalleService, MantencionDetalleService } from "../services/vehiculos/mantencionDetalle.service";
 import { useCrudResource } from "./useCrudResource";
 
-export function useMantencionDetallesCrud(detailService?: IMantencionDetalleService) {
-  const service = useMemo(() => detailService ?? new MantencionDetalleService(), [detailService]);
+export function useMantencionDetallesCrud(detailService?: IMantencionDetalleService, idMantencion?: number) {
+  const service = useMemo(() => detailService ?? new MantencionDetalleService(undefined, idMantencion), [detailService, idMantencion]);
 
   return useCrudResource<MantencionDetalle, MantencionDetallePayload>({
     service,

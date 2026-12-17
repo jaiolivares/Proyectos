@@ -1,9 +1,6 @@
-import { MantencionDto } from "../mantencion/mantencion.dto";
-
 export class MantencionDetalleDto {
   Id: number;
   IdMantencion: number;
-  Mantencion?: MantencionDto;
   Producto: string;
   DetalleProducto: string;
   Monto: number;

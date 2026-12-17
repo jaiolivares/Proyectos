@@ -1,8 +1,10 @@
+import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import type { MantencionDetalleQueryRepository } from "../../src/repositories/queries/vehiculos/mantencionDetalle/mantencionDetalle.query.repository";
 import { MantencionDetalleQueryService } from "../../src/services/queries/vehiculos/mantencionDetalle/mantencionDetalle.query.service";
 
 describe("MantencionDetalleQueryService", () => {
-  const obtenerMantencionDetalle = jest.fn();
-  const obtenerMantencionDetalles = jest.fn();
+  const obtenerMantencionDetalle = jest.fn<MantencionDetalleQueryRepository["obtenerMantencionDetalle"]>();
+  const obtenerMantencionDetalles = jest.fn<MantencionDetalleQueryRepository["obtenerMantencionDetalles"]>();
 
   const buildService = () => new MantencionDetalleQueryService({ obtenerMantencionDetalle, obtenerMantencionDetalles } as any);
 
@@ -26,7 +28,8 @@ describe("MantencionDetalleQueryService", () => {
 
   it("mapea lista", async () => {
     obtenerMantencionDetalles.mockResolvedValue([{ Id: 1, IdMantencion: 2, Producto: "P", DetalleProducto: "D", Monto: 500 }]);
-    const result = await buildService().obtenerMantencionDetalles();
+    const result = await buildService().obtenerMantencionDetalles(2);
+    expect(obtenerMantencionDetalles).toHaveBeenCalledWith(2);
     expect(result).toHaveLength(1);
   });
 });

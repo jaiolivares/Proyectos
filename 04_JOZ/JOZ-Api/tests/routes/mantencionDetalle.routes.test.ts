@@ -1,11 +1,14 @@
+import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import express from "express";
 import request from "supertest";
+import type { MantencionDetalleCommandService } from "../../src/services/commands/vehiculos/mantencionDetalle/mantencionDetalle.command.service";
+import type { MantencionDetalleQueryService } from "../../src/services/queries/vehiculos/mantencionDetalle/mantencionDetalle.query.service";
 
-const crearMantencionDetalleMock = jest.fn();
-const actualizarMantencionDetalleMock = jest.fn();
-const eliminarMantencionDetalleMock = jest.fn();
-const obtenerMantencionDetalleMock = jest.fn();
-const obtenerMantencionDetallesMock = jest.fn();
+const crearMantencionDetalleMock = jest.fn<MantencionDetalleCommandService["crearMantencionDetalle"]>();
+const actualizarMantencionDetalleMock = jest.fn<MantencionDetalleCommandService["actualizarMantencionDetalle"]>();
+const eliminarMantencionDetalleMock = jest.fn<MantencionDetalleCommandService["eliminarMantencionDetalle"]>();
+const obtenerMantencionDetalleMock = jest.fn<MantencionDetalleQueryService["obtenerMantencionDetalle"]>();
+const obtenerMantencionDetallesMock = jest.fn<MantencionDetalleQueryService["obtenerMantencionDetalles"]>();
 
 jest.mock("../../src/services/commands/vehiculos/mantencionDetalle/mantencionDetalle.command.service", () => ({
   MantencionDetalleCommandService: jest.fn().mockImplementation(() => ({
@@ -51,6 +54,31 @@ describe("MantencionDetalle routes", () => {
       Mensaje: "No se encontraron detalles de mantención",
       Dato: null,
     });
+  });
+
+  it("envía el id de mantención al servicio y conserva el listado general", async () => {
+    obtenerMantencionDetallesMock.mockResolvedValue([{ Id: 8, IdMantencion: 2, Producto: "Filtro", DetalleProducto: "Cambio", Monto: 100 }]);
+
+    expect((await request(buildApp()).get("/api/mantencionDetalle/obtenerTodos?idMantencion=2")).status).toBe(200);
+    expect(obtenerMantencionDetallesMock).toHaveBeenLastCalledWith(2);
+    expect((await request(buildApp()).get("/api/mantencionDetalle/obtenerTodos")).status).toBe(200);
+    expect(obtenerMantencionDetallesMock).toHaveBeenLastCalledWith(undefined);
+  });
+
+  it.each(["", "0", "-1", "1.5", "abc", "9007199254740992", "1&idMantencion=2"])("rechaza idMantencion inválido: %s", async (id) => {
+    const response = await request(buildApp()).get(`/api/mantencionDetalle/obtenerTodos?idMantencion=${id}`);
+
+    expect(response.status).toBe(400);
+    expect(obtenerMantencionDetallesMock).not.toHaveBeenCalled();
+  });
+
+  it("retorna 404 cuando la mantención no tiene detalles", async () => {
+    obtenerMantencionDetallesMock.mockResolvedValue([]);
+
+    const response = await request(buildApp()).get("/api/mantencionDetalle/obtenerTodos?idMantencion=2");
+
+    expect(response.status).toBe(404);
+    expect(obtenerMantencionDetallesMock).toHaveBeenCalledWith(2);
   });
 
   it("retorna 400 cuando el id es inválido en obtenerPorId", async () => {

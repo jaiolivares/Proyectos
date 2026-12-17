@@ -13,9 +13,12 @@ export class ApiCrudService<TItem, TPayload> {
     private readonly httpClient = http,
   ) {}
 
-  async fetchAll(): Promise<TItem[]> {
+  async fetchAll(params?: Record<string, string | number>): Promise<TItem[]> {
     try {
-      const response = await this.httpClient.get<ApiResponse<TItem[]>>(`${this.resourcePath}/obtenerTodos`);
+      const path = `${this.resourcePath}/obtenerTodos`;
+      const response = params
+        ? await this.httpClient.get<ApiResponse<TItem[]>>(path, { params })
+        : await this.httpClient.get<ApiResponse<TItem[]>>(path);
       return response.data.Dato ?? [];
     } catch (error: any) {
       if (error?.response?.status === 404) {

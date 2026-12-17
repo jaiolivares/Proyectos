@@ -57,6 +57,10 @@ Las rutas de `/api/tipoVehiculo` requieren un token Bearer:
 
 Para crear, envía `Tipo` (texto no vacío, hasta 20 caracteres) y `Descripcion` (texto, hasta 60 caracteres). En PATCH ambos campos son opcionales, pero se debe enviar al menos uno. Las respuestas usan `EjecucionCorrecta`, `Mensaje` y `Dato`.
 
+## Detalles de mantención
+
+`GET /api/mantencionDetalle/obtenerTodos` acepta el parámetro opcional `idMantencion` para devolver solo los detalles de esa mantención, por ejemplo `?idMantencion=1`. Sin el parámetro devuelve todos los detalles; un identificador inválido responde 400 y un resultado vacío responde 404.
+
 ## Pruebas
 Para ejecutar las pruebas, utiliza el siguiente comando:
 ```
