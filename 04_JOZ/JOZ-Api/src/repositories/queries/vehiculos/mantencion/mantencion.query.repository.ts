@@ -20,6 +20,7 @@ export class MantencionQueryRepository {
       IdTaller: record.IdTaller,
       Servicio: record.Servicio,
       MontoTotal: record.MontoTotal,
+      Kilometraje: record.Kilometraje,
       Boleta: record.Boleta,
       IdUsuarioCreacion: record.IdUsuarioCreacion,
     };

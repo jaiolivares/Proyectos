@@ -1,8 +1,10 @@
 export interface Mantencion {
   Id: number;
   IdVehiculo: number;
+  Vehiculo?: { Id: number; IdMarcaModeloVehiculo: number; Marca: string; Modelo: string } | null;
   Fecha: string;
   IdTaller: number;
+  Taller?: { Id: number; Nombre: string } | null;
   Servicio: string;
   MontoTotal: number;
   Kilometraje?: number | null;
