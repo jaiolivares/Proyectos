@@ -127,14 +127,14 @@ export default function MantencionTable({ mantenciones, totalCount, onEdit, onDe
                 <TableCell align="right">{formatCurrency(mantencion.MontoTotal)}</TableCell>
                 <TableCell align="right">{formatSeparadorDeMiles(mantencion.Kilometraje)}</TableCell>
                 <TableCell align="right">
-                  <Tooltip title="Ver detalles">
-                    <IconButton aria-label="Ver detalles" onClick={() => onViewDetails(mantencion)} size="small">
-                      <ListAltIcon fontSize="small" />
-                    </IconButton>
-                  </Tooltip>
                   <Tooltip title="Editar mantención">
                     <IconButton onClick={() => onEdit(mantencion)} size="small">
                       <EditOutlinedIcon fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                  <Tooltip title="Ver detalles">
+                    <IconButton aria-label="Ver detalles" onClick={() => onViewDetails(mantencion)} size="small">
+                      <ListAltIcon fontSize="small" />
                     </IconButton>
                   </Tooltip>
                   <Tooltip title="Eliminar mantención">

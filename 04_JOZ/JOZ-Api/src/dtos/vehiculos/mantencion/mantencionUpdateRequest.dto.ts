@@ -6,4 +6,5 @@ export interface MantencionUpdateRequestDto {
   MontoTotal?: number;
   Kilometraje?: number | null;
   Boleta?: string | null;
+  BoletasEliminadas?: string[];
 }

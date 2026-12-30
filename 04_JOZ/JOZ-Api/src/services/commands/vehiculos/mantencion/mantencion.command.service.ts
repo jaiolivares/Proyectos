@@ -3,6 +3,7 @@ import { MantencionCreateResponseDto } from "../../../../dtos/vehiculos/mantenci
 import { MantencionUpdateRequestDto } from "../../../../dtos/vehiculos/mantencion/mantencionUpdateRequest.dto";
 import { MantencionUpdateResponseDto } from "../../../../dtos/vehiculos/mantencion/mantencionUpdateResponse.dto";
 import { MantencionCommandRepository } from "../../../../repositories/commands/vehiculos/mantencion/mantencion.command.repository";
+import { eliminarBoletas, guardarBoletas, parseBoletaPaths, serializeBoletaPaths } from "../../../../utils/boleta-storage.util";
 import { MantencionQueryService } from "../../../queries/vehiculos/mantencion/mantencion.query.service";
 import { TallerQueryService } from "../../../queries/vehiculos/taller/taller.query.service";
 import { VehiculoQueryService } from "../../../queries/vehiculos/vehiculo/vehiculo.query.service";
@@ -20,7 +21,7 @@ export class MantencionCommandService {
     this.tallerQueryService = tallerQueryService ?? new TallerQueryService();
   }
 
-  public async crearMantencion(req: MantencionCreateRequestDto, idUsuario: number): Promise<MantencionCreateResponseDto> {
+  public async crearMantencion(req: MantencionCreateRequestDto, idUsuario: number, files: Express.Multer.File[] = []): Promise<MantencionCreateResponseDto> {
     if (!idUsuario) {
       throw new Error("IdUsuario no es válido");
     }
@@ -38,6 +39,19 @@ export class MantencionCommandService {
     }
 
     const created = await this.mantencionCommandRepository.crearMantencion(req, idUsuario);
+    let boletas: string[] = [];
+
+    try {
+      boletas = await guardarBoletas(created.Id, files);
+      if (boletas.length) {
+        Object.assign(created, await this.mantencionCommandRepository.actualizarMantencion(created.Id, { ...req, Boleta: serializeBoletaPaths(boletas) }));
+      }
+    } catch (error) {
+      await eliminarBoletas(boletas);
+      await this.mantencionCommandRepository.eliminarMantencion(created.Id);
+      throw error;
+    }
+
     return {
       Id: created.Id,
       IdVehiculo: created.IdVehiculo,
@@ -51,7 +65,7 @@ export class MantencionCommandService {
     } as MantencionCreateResponseDto;
   }
 
-  public async actualizarMantencion(id: number, req: MantencionUpdateRequestDto): Promise<MantencionUpdateResponseDto> {
+  public async actualizarMantencion(id: number, req: MantencionUpdateRequestDto, files: Express.Multer.File[] = []): Promise<MantencionUpdateResponseDto> {
     const existent = await this.mantencionQueryService.obtenerMantencion(id);
     if (!existent) {
       throw new Error("Mantención no encontrada");
@@ -69,7 +83,31 @@ export class MantencionCommandService {
       throw new Error("IdTaller no es válido");
     }
 
-    const updated = await this.mantencionCommandRepository.actualizarMantencion(id, req);
+    const nuevasBoletas = await guardarBoletas(id, files);
+    const boletasExistentes = parseBoletaPaths(existent.Boleta);
+    const nombresEliminados = new Set(req.BoletasEliminadas ?? []);
+    const boletasEliminadas = boletasExistentes.filter((filePath) => nombresEliminados.has(filePath.split(/[\\/]/).pop() ?? ""));
+    const boletasActualizadas = serializeBoletaPaths([
+      ...boletasExistentes.filter((filePath) => !nombresEliminados.has(filePath.split(/[\\/]/).pop() ?? "")),
+      ...nuevasBoletas,
+    ]);
+    let updated;
+
+    try {
+      const { BoletasEliminadas: _, ...updateData } = req;
+      updated = await this.mantencionCommandRepository.actualizarMantencion(id, {
+        ...updateData,
+        ...(nuevasBoletas.length || boletasEliminadas.length ? { Boleta: boletasActualizadas } : {}),
+      });
+    } catch (error) {
+      await eliminarBoletas(nuevasBoletas);
+      throw error;
+    }
+
+    if (boletasEliminadas.length) {
+      await eliminarBoletas(boletasEliminadas);
+    }
+
     return {
       Id: updated.Id,
       IdVehiculo: updated.IdVehiculo,
@@ -89,6 +127,8 @@ export class MantencionCommandService {
       throw new Error("Mantención no encontrada");
     }
 
-    return await this.mantencionCommandRepository.eliminarMantencion(id);
+    const deleted = await this.mantencionCommandRepository.eliminarMantencion(id);
+    await eliminarBoletas(parseBoletaPaths(existent.Boleta));
+    return deleted;
   }
 }

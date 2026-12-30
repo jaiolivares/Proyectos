@@ -3,7 +3,15 @@ export function ValidataEstructuraUpdateBody(body: any): { valid: boolean; error
 
   if (!body || typeof body !== "object") return { valid: false, errors: ["Body debe ser un objeto"] };
 
-  if (body.Fecha === undefined && body.IdTaller === undefined && body.Servicio === undefined && body.MontoTotal === undefined && body.Boleta === undefined) {
+  if (
+    body.Fecha === undefined &&
+    body.IdTaller === undefined &&
+    body.Servicio === undefined &&
+    body.MontoTotal === undefined &&
+    body.Kilometraje === undefined &&
+    body.Boleta === undefined &&
+    body.BoletasEliminadas === undefined
+  ) {
     return { valid: false, errors: ["No hay campos para actualizar"] };
   }
 
@@ -25,6 +33,10 @@ export function ValidataEstructuraUpdateBody(body: any): { valid: boolean; error
 
   if (body.Boleta !== undefined && body.Boleta !== null && typeof body.Boleta !== "string") {
     errors.push("Boleta inválida");
+  }
+
+  if (body.BoletasEliminadas !== undefined && (!Array.isArray(body.BoletasEliminadas) || body.BoletasEliminadas.some((item: unknown) => typeof item !== "string"))) {
+    errors.push("BoletasEliminadas inválida");
   }
 
   return { valid: errors.length === 0, errors: errors.length ? errors : undefined };

@@ -49,6 +49,13 @@ npm run build
 npm start
 ```
 
+## Archivos de boletas
+
+Los formularios de mantención admiten archivos PDF, JPG, PNG o WEBP de 10 MB cada uno. La API crea una carpeta por ID de mantención, guarda allí los archivos con nombres únicos y almacena sus rutas físicas en el campo `Boleta` como un arreglo JSON.
+
+Configura la carpeta de almacenamiento con `BOLETAS_STORAGE_PATH` en `.env`. Si no se define, se utiliza `uploads/mantenciones` dentro de la carpeta de la API.
+Configura `BOLETAS_MAX_FILES` para establecer la cantidad máxima de archivos por mantención. Si se omite o es inválida, el límite predeterminado es 10.
+
 ## Tipos de vehículo
 
 Las rutas de `/api/tipoVehiculo` requieren un token Bearer:

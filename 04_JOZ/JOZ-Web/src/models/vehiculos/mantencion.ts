@@ -20,5 +20,7 @@ export interface MantencionPayload {
   MontoTotal: number;
   Kilometraje?: number | null;
   Boleta?: string | null;
+  BoletaFiles?: File[];
+  BoletasEliminadas?: string[];
   IdUsuario?: number;
 }
