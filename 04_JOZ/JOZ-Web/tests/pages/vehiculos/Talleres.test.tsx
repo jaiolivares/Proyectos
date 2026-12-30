@@ -20,7 +20,6 @@ const authContextMock = {
     NombreUsuario: "jai",
     Nombre: "Javier",
     Email: "jai@example.com",
-    token: "token",
   },
 };
 

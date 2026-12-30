@@ -14,7 +14,6 @@ describe("useAuth", () => {
     NombreUsuario: "jai",
     Nombre: "Javier",
     Email: "jai@example.com",
-    token: "token-123",
   };
 
   it("carga el usuario almacenado al iniciar", async () => {
@@ -23,6 +22,7 @@ describe("useAuth", () => {
     const authService: IAuthService = {
       login: vi.fn(),
       validateSession: vi.fn().mockResolvedValue(true),
+      logout: vi.fn().mockResolvedValue(undefined),
     };
 
     const { result } = renderHook(() => useAuth(authService));
@@ -40,6 +40,7 @@ describe("useAuth", () => {
     const authService: IAuthService = {
       login: vi.fn().mockResolvedValue(user),
       validateSession: vi.fn().mockResolvedValue(true),
+      logout: vi.fn().mockResolvedValue(undefined),
     };
 
     const { result } = renderHook(() => useAuth(authService));
@@ -58,6 +59,7 @@ describe("useAuth", () => {
     const authService: IAuthService = {
       login: vi.fn().mockRejectedValue(new Error("Credenciales invalidas")),
       validateSession: vi.fn().mockResolvedValue(true),
+      logout: vi.fn().mockResolvedValue(undefined),
     };
 
     const { result } = renderHook(() => useAuth(authService));
@@ -77,6 +79,7 @@ describe("useAuth", () => {
     const authService: IAuthService = {
       login: vi.fn().mockResolvedValue(user),
       validateSession: vi.fn().mockResolvedValue(true),
+      logout: vi.fn().mockResolvedValue(undefined),
     };
 
     const { result } = renderHook(() => useAuth(authService));
@@ -85,8 +88,8 @@ describe("useAuth", () => {
       await result.current.login(payload);
     });
 
-    act(() => {
-      result.current.logout();
+    await act(async () => {
+      await result.current.logout();
     });
 
     expect(result.current.user).toBeNull();
@@ -100,6 +103,7 @@ describe("useAuth", () => {
     const authService: IAuthService = {
       login: vi.fn(),
       validateSession: vi.fn().mockResolvedValue(false),
+      logout: vi.fn().mockResolvedValue(undefined),
     };
 
     const { result } = renderHook(() => useAuth(authService));
@@ -110,5 +114,24 @@ describe("useAuth", () => {
 
     expect(result.current.user).toBeNull();
     expect(window.localStorage.getItem(AUTH_STORAGE_KEY)).toBeNull();
+  });
+
+  it("elimina un token heredado del localStorage", async () => {
+    window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ ...user, token: "legacy-token" }));
+
+    const authService: IAuthService = {
+      login: vi.fn(),
+      validateSession: vi.fn().mockResolvedValue(true),
+      logout: vi.fn().mockResolvedValue(undefined),
+    };
+
+    const { result } = renderHook(() => useAuth(authService));
+
+    await waitFor(() => {
+      expect(result.current.initializing).toBe(false);
+    });
+
+    expect(result.current.user).toEqual(user);
+    expect(window.localStorage.getItem(AUTH_STORAGE_KEY)).toBe(JSON.stringify(user));
   });
 });

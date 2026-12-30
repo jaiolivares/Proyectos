@@ -3,13 +3,13 @@ import { ApiResponse } from "../../models/api";
 import { LoginRequest, User } from "../../models/auths/user";
 
 type LoginApiPayload = {
-  token: string;
-  usuario: Omit<User, "token">;
+  usuario: User;
 };
 
 export interface IAuthService {
   login(payload: LoginRequest): Promise<User>;
   validateSession(): Promise<boolean>;
+  logout(): Promise<void>;
 }
 
 export class AuthService implements IAuthService {
@@ -19,14 +19,11 @@ export class AuthService implements IAuthService {
     const resp = await this.httpClient.post<ApiResponse<LoginApiPayload>>("/auth/login", payload);
     const authData = resp.data.Dato;
 
-    if (!authData?.usuario || !authData.token) {
+    if (!authData?.usuario) {
       throw new Error(resp.data.Mensaje || "Respuesta de autenticación inválida");
     }
 
-    return {
-      ...authData.usuario,
-      token: authData.token,
-    };
+    return authData.usuario;
   }
 
   async validateSession(): Promise<boolean> {
@@ -36,5 +33,9 @@ export class AuthService implements IAuthService {
     }
 
     return true;
+  }
+
+  async logout(): Promise<void> {
+    await this.httpClient.post("/auth/logout");
   }
 }

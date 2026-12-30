@@ -19,5 +19,6 @@ const loginLimiter = createRateLimiter({
 router.post("/login", loginLimiter, authController.login.bind(authController));
 router.get("/validate", authMiddleware, authController.validate.bind(authController));
 router.post("/refresh", loginLimiter, authController.refresh.bind(authController));
+router.post("/logout", authController.logout.bind(authController));
 
 export default router;

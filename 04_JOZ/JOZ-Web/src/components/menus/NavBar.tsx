@@ -12,7 +12,6 @@ import { Link as RouterLink, useLocation, useNavigate } from "react-router-dom";
 import { PUBLIC_SITE_URL } from "../../config/appConfig";
 import { APP_ROUTES } from "../../config/routes";
 import { useAuthContext } from "../../contexts/AuthContext";
-import { AUTH_STORAGE_KEY } from "../../models/auths/user";
 
 interface Props {
   showSidebarToggle?: boolean;
@@ -38,20 +37,20 @@ export default function NavBar({ showSidebarToggle = false, onOpenSidebar }: Pro
     setAnchorElNav(null);
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     handleCloseNavMenu();
 
-    // Eliminar credenciales locales y redirigir al sitio público
+    try {
+      await logout();
+    } catch {
+      // The client state is cleared even if the server cannot be reached.
+    }
+
     if (typeof window !== "undefined") {
-      try {
-        window.localStorage.removeItem(AUTH_STORAGE_KEY);
-      } catch {}
       window.location.replace(PUBLIC_SITE_URL);
       return;
     }
 
-    // Fallback para entornos no navegador
-    logout();
     navigate("/");
   };
 

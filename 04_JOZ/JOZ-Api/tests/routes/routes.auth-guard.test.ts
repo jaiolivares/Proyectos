@@ -83,14 +83,6 @@ jest.mock("../../src/routes/vehiculos/taller.routes", () => {
   return { __esModule: true, default: router };
 });
 
-jest.mock("../../src/controllers/item.controller", () => ({
-  ItemController: jest.fn().mockImplementation(() => ({
-    all: (_req: unknown, res: { status: (code: number) => { json: (body: unknown) => void } }) => {
-      res.status(200).json({ route: "item" });
-    },
-  })),
-}));
-
 import { setRoutes } from "../../src/routes";
 
 describe("Auth guard en routes index", () => {
@@ -136,6 +128,17 @@ describe("Auth guard en routes index", () => {
     );
 
     const response = await request(buildApp()).get("/api/usuario").set("Authorization", `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ route: "usuario" });
+  });
+
+  it("permite endpoints privados con cookie válida", async () => {
+    const token = jwt.sign({ Id: 1, NombreUsuario: "javier" }, config.jwt.secret);
+
+    const response = await request(buildApp())
+      .get("/api/usuario")
+      .set("Cookie", `joz_access_token=${token}`);
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ route: "usuario" });

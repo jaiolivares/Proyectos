@@ -8,7 +8,6 @@ export interface User {
   ApellidoPaterno?: string;
   ApellidoMaterno?: string;
   Email: string;
-  token: string;
 }
 
 export interface LoginRequest {

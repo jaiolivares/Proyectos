@@ -81,7 +81,6 @@ describe("Auth routes", () => {
     expect(response.body.EjecucionCorrecta).toBe(true);
     expect(response.body.Mensaje).toBe("Login exitoso");
     expect(response.body.Dato).toMatchObject({
-      token: "jwt-token",
       usuario: {
         Id: 1,
         NombreUsuario: "javier",
@@ -89,6 +88,13 @@ describe("Auth routes", () => {
         EstaActivo: true,
       },
     });
+    expect(response.body.Dato).not.toHaveProperty("token");
+    expect(response.headers["set-cookie"]).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining("joz_access_token=jwt-token"),
+        expect.stringContaining("HttpOnly"),
+      ]),
+    );
   });
 
   it("valida un token vigente", async () => {
@@ -118,5 +124,28 @@ describe("Auth routes", () => {
 
     expect(response.status).toBe(401);
     expect(response.body.EjecucionCorrecta).toBe(false);
+  });
+
+  it("valida la sesión mediante cookie", async () => {
+    const token = jwt.sign({ Id: 1 }, config.jwt.secret);
+
+    const response = await request(buildApp())
+      .get("/api/auth/validate")
+      .set("Cookie", `joz_access_token=${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.Dato).toBe(true);
+  });
+
+  it("expira ambas cookies al cerrar sesión", async () => {
+    const response = await request(buildApp()).post("/api/auth/logout");
+
+    expect(response.status).toBe(200);
+    expect(response.headers["set-cookie"]).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining("joz_access_token=;"),
+        expect.stringContaining("joz_refresh_token=;"),
+      ]),
+    );
   });
 });

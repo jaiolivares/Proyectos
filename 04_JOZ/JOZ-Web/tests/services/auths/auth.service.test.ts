@@ -13,7 +13,6 @@ describe("AuthService", () => {
         data: {
           Mensaje: "OK",
           Dato: {
-            token: "token-123",
             usuario: {
               Id: 1,
               NombreUsuario: "jai",
@@ -32,11 +31,10 @@ describe("AuthService", () => {
       NombreUsuario: "jai",
       Nombre: "Javier",
       Email: "jai@example.com",
-      token: "token-123",
     });
   });
 
-  it("falla cuando la API no retorna token o usuario", async () => {
+  it("falla cuando la API no retorna usuario", async () => {
     const httpClient = {
       post: vi.fn().mockResolvedValue({
         data: {
@@ -66,5 +64,16 @@ describe("AuthService", () => {
 
     await expect(service.validateSession()).resolves.toBe(true);
     expect(httpClient.get).toHaveBeenCalledWith("/auth/validate");
+  });
+
+  it("cierra la sesión mediante la API", async () => {
+    const httpClient = {
+      post: vi.fn().mockResolvedValue({ data: {} }),
+    };
+    const service = new AuthService(httpClient as any);
+
+    await service.logout();
+
+    expect(httpClient.post).toHaveBeenCalledWith("/auth/logout");
   });
 });

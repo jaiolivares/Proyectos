@@ -13,7 +13,20 @@ function loadStoredUser(): User | null {
   }
 
   try {
-    return JSON.parse(rawUser) as User;
+    const stored = JSON.parse(rawUser) as Partial<User> & { token?: unknown };
+    if (
+      typeof stored.Id !== "number" ||
+      typeof stored.NombreUsuario !== "string" ||
+      typeof stored.Nombre !== "string" ||
+      typeof stored.Email !== "string"
+    ) {
+      window.localStorage.removeItem(AUTH_STORAGE_KEY);
+      return null;
+    }
+
+    const { token: _token, ...user } = stored;
+    window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
+    return user as User;
   } catch {
     window.localStorage.removeItem(AUTH_STORAGE_KEY);
     return null;
@@ -88,10 +101,14 @@ export function useAuth(authService: IAuthService = new AuthService()) {
     }
   };
 
-  const logout = () => {
-    setUser(null);
-    setError(null);
-    persistUser(null);
+  const logout = async () => {
+    try {
+      await authService.logout();
+    } finally {
+      setUser(null);
+      setError(null);
+      persistUser(null);
+    }
   };
 
   return { user, initializing, loading, error, login, logout };
