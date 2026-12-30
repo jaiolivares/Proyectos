@@ -39,18 +39,18 @@ export default function MarcaModeloVehiculoFilters({ loading, submitting, onRelo
   };
 
   return (
-    <Paper variant="outlined" sx={{ p: 3 }}>
-      <Stack spacing={2}>
-        <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems={{ xs: "stretch", sm: "center" }} justifyContent="space-between">
+    <Paper variant="outlined" sx={{ p: 2 }}>
+      <Stack spacing={1.5}>
+        <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} alignItems={{ xs: "stretch", sm: "center" }} justifyContent="space-between">
           <Box>
             <Typography variant="h6">Filtros</Typography>
-            <Typography color="text.secondary">Filtra las asociaciones por marca o modelo.</Typography>
+            <Typography variant="body2" color="text.secondary">Filtra las asociaciones por marca o modelo.</Typography>
           </Box>
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
-            <Button variant="outlined" startIcon={<RefreshIcon />} onClick={onReload} disabled={loading || submitting}>
+            <Button size="small" variant="outlined" startIcon={<RefreshIcon />} onClick={onReload} disabled={loading || submitting}>
               Recargar
             </Button>
-            <Button variant="contained" startIcon={<AddCircleOutlineIcon />} onClick={onCreate} disabled={submitting}>
+            <Button size="small" variant="contained" startIcon={<AddCircleOutlineIcon />} onClick={onCreate} disabled={submitting}>
               Agregar asociación
             </Button>
           </Stack>
@@ -59,7 +59,7 @@ export default function MarcaModeloVehiculoFilters({ loading, submitting, onRelo
         <Box
           sx={{
             display: "grid",
-            gap: 2,
+            gap: 1.5,
             gridTemplateColumns: {
               xs: "1fr",
               md: "1fr 1fr auto",
@@ -70,7 +70,7 @@ export default function MarcaModeloVehiculoFilters({ loading, submitting, onRelo
           <Autocomplete freeSolo options={marcaOptions} inputValue={marca} onInputChange={(_, value) => changeMarca(value)} renderInput={(params) => <TextField {...params} fullWidth label="Marca" size="small" />} />
           <Autocomplete freeSolo options={modeloOptions} inputValue={modelo} onInputChange={(_, value) => changeModelo(value)} renderInput={(params) => <TextField {...params} fullWidth label="Modelo" size="small" />} />
           <Box sx={{ textAlign: { xs: "left", md: "right" } }}>
-            <Button variant="text" onClick={clearFilters} disabled={!marca && !modelo}>
+            <Button size="small" variant="text" onClick={clearFilters} disabled={!marca && !modelo}>
               Limpiar
             </Button>
           </Box>

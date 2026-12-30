@@ -15,7 +15,6 @@ export type MantencionesFiltersValue = {
   Fecha?: string;
   MontoTotal?: string;
   Kilometraje?: string;
-  Boleta?: string;
 };
 
 interface Props {
@@ -30,30 +29,15 @@ interface Props {
   fechaOptions?: string[];
   montoOptions?: string[];
   kilometrajeOptions?: string[];
-  boletaOptions?: string[];
 }
 
-export default function MantencionesFilters({
-  loading,
-  submitting,
-  onReload,
-  onCreate,
-  onFilterChange,
-  servicioOptions = [],
-  vehiculoOptions = [],
-  tallerOptions = [],
-  fechaOptions = [],
-  montoOptions = [],
-  kilometrajeOptions = [],
-  boletaOptions = [],
-}: Props) {
+export default function MantencionesFilters({ loading, submitting, onReload, onCreate, onFilterChange, servicioOptions = [], vehiculoOptions = [], tallerOptions = [], fechaOptions = [], montoOptions = [], kilometrajeOptions = [] }: Props) {
   const [servicio, setServicio] = React.useState("");
   const [vehiculo, setVehiculo] = React.useState("");
   const [taller, setTaller] = React.useState("");
   const [fecha, setFecha] = React.useState("");
   const [monto, setMonto] = React.useState("");
   const [kilometraje, setKilometraje] = React.useState("");
-  const [boleta, setBoleta] = React.useState("");
 
   const notifyChange = (updated: MantencionesFiltersValue) => {
     onFilterChange?.({
@@ -63,7 +47,6 @@ export default function MantencionesFilters({
       Fecha: fecha.trim(),
       MontoTotal: monto.trim(),
       Kilometraje: kilometraje.trim(),
-      Boleta: boleta.trim(),
       ...updated,
     });
   };
@@ -75,7 +58,6 @@ export default function MantencionesFilters({
     setFecha("");
     setMonto("");
     setKilometraje("");
-    setBoleta("");
     onFilterChange?.({});
   };
 
@@ -109,24 +91,21 @@ export default function MantencionesFilters({
     notifyChange({ Kilometraje: value.trim() });
   };
 
-  const changeBoleta = (value: string) => {
-    setBoleta(value);
-    notifyChange({ Boleta: value.trim() });
-  };
-
   return (
-    <Paper variant="outlined" sx={{ p: 3 }}>
-      <Stack spacing={2}>
-        <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems={{ xs: "stretch", sm: "center" }} justifyContent="space-between">
+    <Paper variant="outlined" sx={{ p: 2 }}>
+      <Stack spacing={1.5}>
+        <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} alignItems={{ xs: "stretch", sm: "center" }} justifyContent="space-between">
           <Box>
             <Typography variant="h6">Filtros</Typography>
-            <Typography color="text.secondary">Filtra las mantenciones por sus datos, vehículo o taller.</Typography>
+            <Typography variant="body2" color="text.secondary">
+              Filtra las mantenciones por sus datos, vehículo o taller.
+            </Typography>
           </Box>
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
-            <Button variant="outlined" startIcon={<RefreshIcon />} onClick={onReload} disabled={loading || submitting}>
+            <Button size="small" variant="outlined" startIcon={<RefreshIcon />} onClick={onReload} disabled={loading || submitting}>
               Recargar
             </Button>
-            <Button variant="contained" startIcon={<AddCircleOutlineIcon />} onClick={onCreate} disabled={submitting}>
+            <Button size="small" variant="contained" startIcon={<AddCircleOutlineIcon />} onClick={onCreate} disabled={submitting}>
               Agregar mantención
             </Button>
           </Stack>
@@ -135,7 +114,7 @@ export default function MantencionesFilters({
         <Box
           sx={{
             display: "grid",
-            gap: 2,
+            gap: 1.5,
             gridTemplateColumns: {
               xs: "1fr",
               md: "repeat(3, minmax(0, 1fr))",
@@ -149,9 +128,8 @@ export default function MantencionesFilters({
           <Autocomplete freeSolo options={servicioOptions} inputValue={servicio} onInputChange={(_, value) => changeServicio(value)} renderInput={(params) => <TextField {...params} fullWidth label="Servicio" size="small" />} />
           <Autocomplete freeSolo options={montoOptions} inputValue={monto} onInputChange={(_, value) => changeMonto(value)} renderInput={(params) => <TextField {...params} fullWidth label="Monto total" size="small" />} />
           <Autocomplete freeSolo options={kilometrajeOptions} inputValue={kilometraje} onInputChange={(_, value) => changeKilometraje(value)} renderInput={(params) => <TextField {...params} fullWidth label="Kilometraje" size="small" />} />
-          <Autocomplete freeSolo options={boletaOptions} inputValue={boleta} onInputChange={(_, value) => changeBoleta(value)} renderInput={(params) => <TextField {...params} fullWidth label="Boleta" size="small" />} />
-          <Box sx={{ textAlign: { xs: "left", md: "right" } }}>
-            <Button variant="text" onClick={clearFilters} disabled={!servicio && !vehiculo && !taller && !fecha && !monto && !kilometraje && !boleta}>
+          <Box sx={{ textAlign: { xs: "left", md: "right" }, gridColumn: { lg: 3 } }}>
+            <Button size="small" variant="text" onClick={clearFilters} disabled={!servicio && !vehiculo && !taller && !fecha && !monto && !kilometraje}>
               Limpiar
             </Button>
           </Box>

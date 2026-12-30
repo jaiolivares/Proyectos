@@ -47,18 +47,18 @@ export default function TalleresFilters({ loading, submitting, onReload, onCreat
   };
 
   return (
-    <Paper variant="outlined" sx={{ p: 3 }}>
-      <Stack spacing={2}>
-        <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems={{ xs: "stretch", sm: "center" }} justifyContent="space-between">
+    <Paper variant="outlined" sx={{ p: 2 }}>
+      <Stack spacing={1.5}>
+        <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} alignItems={{ xs: "stretch", sm: "center" }} justifyContent="space-between">
           <Box>
             <Typography variant="h6">Filtros</Typography>
-            <Typography color="text.secondary">Filtra los talleres por nombre, comuna o dirección.</Typography>
+            <Typography variant="body2" color="text.secondary">Filtra los talleres por nombre, comuna o dirección.</Typography>
           </Box>
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
-            <Button variant="outlined" startIcon={<RefreshIcon />} onClick={onReload} disabled={loading || submitting}>
+            <Button size="small" variant="outlined" startIcon={<RefreshIcon />} onClick={onReload} disabled={loading || submitting}>
               Recargar
             </Button>
-            <Button variant="contained" startIcon={<AddCircleOutlineIcon />} onClick={onCreate} disabled={submitting}>
+            <Button size="small" variant="contained" startIcon={<AddCircleOutlineIcon />} onClick={onCreate} disabled={submitting}>
               Agregar taller
             </Button>
           </Stack>
@@ -67,7 +67,7 @@ export default function TalleresFilters({ loading, submitting, onReload, onCreat
         <Box
           sx={{
             display: "grid",
-            gap: 2,
+            gap: 1.5,
             gridTemplateColumns: {
               xs: "1fr",
               md: "1fr 1fr 1fr auto",
@@ -79,7 +79,7 @@ export default function TalleresFilters({ loading, submitting, onReload, onCreat
           <Autocomplete freeSolo options={comunaOptions} inputValue={comuna} onInputChange={(_, v) => changeComuna(v)} renderInput={(params) => <TextField {...params} fullWidth label="Comuna" size="small" />} />
           <Autocomplete freeSolo options={direccionOptions} inputValue={direccion} onInputChange={(_, v) => changeDireccion(v)} renderInput={(params) => <TextField {...params} fullWidth label="Dirección" size="small" />} />
           <Box sx={{ textAlign: { xs: "left", md: "right" } }}>
-            <Button variant="text" onClick={clearFilters} disabled={!nombre && !comuna && !direccion}>
+            <Button size="small" variant="text" onClick={clearFilters} disabled={!nombre && !comuna && !direccion}>
               Limpiar
             </Button>
           </Box>

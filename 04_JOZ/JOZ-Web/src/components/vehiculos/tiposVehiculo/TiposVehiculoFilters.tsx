@@ -37,23 +37,23 @@ export default function TiposVehiculoFilters({ loading, submitting, onReload, on
   };
 
   return (
-    <Paper variant="outlined" sx={{ p: 3 }}>
-      <Stack spacing={2}>
-        <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems={{ xs: "stretch", sm: "center" }} justifyContent="space-between">
+    <Paper variant="outlined" sx={{ p: 2 }}>
+      <Stack spacing={1.5}>
+        <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} alignItems={{ xs: "stretch", sm: "center" }} justifyContent="space-between">
           <Box>
             <Typography variant="h6">Filtros</Typography>
-            <Typography color="text.secondary">Filtra los tipos de vehículo por tipo o descripción.</Typography>
+            <Typography variant="body2" color="text.secondary">Filtra los tipos de vehículo por tipo o descripción.</Typography>
           </Box>
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
-            <Button variant="outlined" startIcon={<RefreshIcon />} onClick={onReload} disabled={loading || submitting}>Recargar</Button>
-            <Button variant="contained" startIcon={<AddCircleOutlineIcon />} onClick={onCreate} disabled={submitting}>Agregar tipo de vehículo</Button>
+            <Button size="small" variant="outlined" startIcon={<RefreshIcon />} onClick={onReload} disabled={loading || submitting}>Recargar</Button>
+            <Button size="small" variant="contained" startIcon={<AddCircleOutlineIcon />} onClick={onCreate} disabled={submitting}>Agregar tipo de vehículo</Button>
           </Stack>
         </Stack>
-        <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "1fr", md: "1fr 1fr auto" }, alignItems: "center" }}>
+        <Box sx={{ display: "grid", gap: 1.5, gridTemplateColumns: { xs: "1fr", md: "1fr 1fr auto" }, alignItems: "center" }}>
           <Autocomplete freeSolo options={tipoOptions} inputValue={tipo} onInputChange={(_, value) => changeTipo(value)} renderInput={(params) => <TextField {...params} fullWidth label="Tipo" size="small" />} />
           <Autocomplete freeSolo options={descripcionOptions} inputValue={descripcion} onInputChange={(_, value) => changeDescripcion(value)} renderInput={(params) => <TextField {...params} fullWidth label="Descripción" size="small" />} />
           <Box sx={{ textAlign: { xs: "left", md: "right" } }}>
-            <Button variant="text" onClick={clearFilters} disabled={!tipo && !descripcion}>Limpiar</Button>
+            <Button size="small" variant="text" onClick={clearFilters} disabled={!tipo && !descripcion}>Limpiar</Button>
           </Box>
         </Box>
       </Stack>

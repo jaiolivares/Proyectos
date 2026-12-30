@@ -160,18 +160,20 @@ export default function VehiculosFilters({ loading, submitting, onReload, onCrea
   };
 
   return (
-    <Paper variant="outlined" sx={{ p: 3 }}>
-      <Stack spacing={2}>
-        <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems={{ xs: "stretch", sm: "center" }} justifyContent="space-between">
+    <Paper variant="outlined" sx={{ p: 2 }}>
+      <Stack spacing={1.5}>
+        <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} alignItems={{ xs: "stretch", sm: "center" }} justifyContent="space-between">
           <Box>
             <Typography variant="h6">Filtros</Typography>
-            <Typography color="text.secondary">Filtra los vehículos por cualquiera de sus columnas.</Typography>
+            <Typography variant="body2" color="text.secondary">
+              Filtra los vehículos por cualquiera de sus columnas.
+            </Typography>
           </Box>
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
-            <Button variant="outlined" startIcon={<RefreshIcon />} onClick={onReload} disabled={loading || submitting}>
+            <Button size="small" variant="outlined" startIcon={<RefreshIcon />} onClick={onReload} disabled={loading || submitting}>
               Recargar
             </Button>
-            <Button variant="contained" startIcon={<AddCircleOutlineIcon />} onClick={onCreate} disabled={submitting}>
+            <Button size="small" variant="contained" startIcon={<AddCircleOutlineIcon />} onClick={onCreate} disabled={submitting}>
               Agregar vehículo
             </Button>
           </Stack>
@@ -180,7 +182,7 @@ export default function VehiculosFilters({ loading, submitting, onReload, onCrea
         <Box
           sx={{
             display: "grid",
-            gap: 2,
+            gap: 1.5,
             gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(3, 1fr)", lg: "repeat(5, 1fr)" },
             alignItems: "center",
           }}
@@ -198,7 +200,7 @@ export default function VehiculosFilters({ loading, submitting, onReload, onCrea
             <MenuItem value="No">No</MenuItem>
           </TextField>
           <Box sx={{ textAlign: { xs: "left", md: "right" }, gridColumn: { lg: 5 } }}>
-            <Button variant="text" onClick={clearFilters} disabled={!marcaModelo.trim() && !ano.trim() && !motor.trim() && !chasis.trim() && !color.trim() && !fechaCompra.trim() && !montoCompra.trim() && !vendido.trim()}>
+            <Button size="small" variant="text" onClick={clearFilters} disabled={!marcaModelo.trim() && !ano.trim() && !motor.trim() && !chasis.trim() && !color.trim() && !fechaCompra.trim() && !montoCompra.trim() && !vendido.trim()}>
               Limpiar
             </Button>
           </Box>
