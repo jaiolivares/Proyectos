@@ -9,7 +9,7 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import React from "react";
 
-export type VehiculoFilterKey = "Id" | "MarcaModelo" | "Ano" | "Motor" | "Chasis" | "Color" | "FechaCompra" | "MontoCompra" | "Vendido";
+export type VehiculoFilterKey = "MarcaModelo" | "Ano" | "Motor" | "Chasis" | "Color" | "FechaCompra" | "MontoCompra" | "Vendido" | "FechaVenta" | "MontoVenta";
 export type VehiculoFilters = Partial<Record<VehiculoFilterKey, string>>;
 
 interface Props {
@@ -23,9 +23,13 @@ interface Props {
   motorOptions?: string[];
   chasisOptions?: string[];
   colorOptions?: string[];
+  fechaCompraOptions?: string[];
+  montoCompraOptions?: string[];
+  fechaVentaOptions?: string[];
+  montoVentaOptions?: string[];
 }
 
-export default function VehiculosFilters({ loading, submitting, onReload, onCreate, onFilterChange, marcaModeloOptions = [], anoOptions = [], motorOptions = [], chasisOptions = [], colorOptions = [] }: Props) {
+export default function VehiculosFilters({ loading, submitting, onReload, onCreate, onFilterChange, marcaModeloOptions = [], anoOptions = [], motorOptions = [], chasisOptions = [], colorOptions = [], fechaCompraOptions = [], montoCompraOptions = [], fechaVentaOptions = [], montoVentaOptions = [] }: Props) {
   const [marcaModelo, setMarcaModelo] = React.useState("");
   const [ano, setAno] = React.useState("");
   const [motor, setMotor] = React.useState("");
@@ -34,6 +38,8 @@ export default function VehiculosFilters({ loading, submitting, onReload, onCrea
   const [fechaCompra, setFechaCompra] = React.useState("");
   const [montoCompra, setMontoCompra] = React.useState("");
   const [vendido, setVendido] = React.useState("");
+  const [fechaVenta, setFechaVenta] = React.useState("");
+  const [montoVenta, setMontoVenta] = React.useState("");
 
   const clearFilters = () => {
     setMarcaModelo("");
@@ -44,119 +50,81 @@ export default function VehiculosFilters({ loading, submitting, onReload, onCrea
     setFechaCompra("");
     setMontoCompra("");
     setVendido("");
+    setFechaVenta("");
+    setMontoVenta("");
     onFilterChange?.({});
+  };
+
+  const getFilters = (overrides: Partial<Record<VehiculoFilterKey, string>> = {}): VehiculoFilters => {
+    const values = {
+      MarcaModelo: marcaModelo,
+      Ano: ano,
+      Motor: motor,
+      Chasis: chasis,
+      Color: color,
+      FechaCompra: fechaCompra,
+      MontoCompra: montoCompra,
+      Vendido: vendido,
+      FechaVenta: fechaVenta,
+      MontoVenta: montoVenta,
+      ...overrides,
+    };
+
+    return Object.fromEntries(
+      Object.entries(values)
+        .map(([key, value]) => [key, value.trim() || undefined])
+        .filter(([, value]) => value !== undefined),
+    ) as VehiculoFilters;
   };
 
   const changeMarcaModelo = (value: string) => {
     setMarcaModelo(value);
-    onFilterChange?.({
-      MarcaModelo: value.trim() || undefined,
-      Ano: ano.trim() || undefined,
-      Motor: motor.trim() || undefined,
-      Chasis: chasis.trim() || undefined,
-      Color: color.trim() || undefined,
-      FechaCompra: fechaCompra.trim() || undefined,
-      MontoCompra: montoCompra.trim() || undefined,
-      Vendido: vendido.trim() || undefined,
-    });
+    onFilterChange?.(getFilters({ MarcaModelo: value }));
   };
 
   const changeAno = (value: string) => {
     setAno(value);
-    onFilterChange?.({
-      MarcaModelo: marcaModelo.trim() || undefined,
-      Ano: value.trim() || undefined,
-      Motor: motor.trim() || undefined,
-      Chasis: chasis.trim() || undefined,
-      Color: color.trim() || undefined,
-      FechaCompra: fechaCompra.trim() || undefined,
-      MontoCompra: montoCompra.trim() || undefined,
-      Vendido: vendido.trim() || undefined,
-    });
+    onFilterChange?.(getFilters({ Ano: value }));
   };
 
   const changeMotor = (value: string) => {
     setMotor(value);
-    onFilterChange?.({
-      MarcaModelo: marcaModelo.trim() || undefined,
-      Ano: ano.trim() || undefined,
-      Motor: value.trim() || undefined,
-      Chasis: chasis.trim() || undefined,
-      Color: color.trim() || undefined,
-      FechaCompra: fechaCompra.trim() || undefined,
-      MontoCompra: montoCompra.trim() || undefined,
-      Vendido: vendido.trim() || undefined,
-    });
+    onFilterChange?.(getFilters({ Motor: value }));
   };
 
   const changeChasis = (value: string) => {
     setChasis(value);
-    onFilterChange?.({
-      MarcaModelo: marcaModelo.trim() || undefined,
-      Ano: ano.trim() || undefined,
-      Motor: motor.trim() || undefined,
-      Chasis: value.trim() || undefined,
-      Color: color.trim() || undefined,
-      FechaCompra: fechaCompra.trim() || undefined,
-      MontoCompra: montoCompra.trim() || undefined,
-      Vendido: vendido.trim() || undefined,
-    });
+    onFilterChange?.(getFilters({ Chasis: value }));
   };
 
   const changeColor = (value: string) => {
     setColor(value);
-    onFilterChange?.({
-      MarcaModelo: marcaModelo.trim() || undefined,
-      Ano: ano.trim() || undefined,
-      Motor: motor.trim() || undefined,
-      Chasis: chasis.trim() || undefined,
-      Color: value.trim() || undefined,
-      FechaCompra: fechaCompra.trim() || undefined,
-      MontoCompra: montoCompra.trim() || undefined,
-      Vendido: vendido.trim() || undefined,
-    });
+    onFilterChange?.(getFilters({ Color: value }));
   };
 
   const changeFechaCompra = (value: string) => {
     setFechaCompra(value);
-    onFilterChange?.({
-      MarcaModelo: marcaModelo.trim() || undefined,
-      Ano: ano.trim() || undefined,
-      Motor: motor.trim() || undefined,
-      Chasis: chasis.trim() || undefined,
-      Color: color.trim() || undefined,
-      FechaCompra: value.trim() || undefined,
-      MontoCompra: montoCompra.trim() || undefined,
-      Vendido: vendido.trim() || undefined,
-    });
+    onFilterChange?.(getFilters({ FechaCompra: value }));
   };
 
   const changeMontoCompra = (value: string) => {
     setMontoCompra(value);
-    onFilterChange?.({
-      MarcaModelo: marcaModelo.trim() || undefined,
-      Ano: ano.trim() || undefined,
-      Motor: motor.trim() || undefined,
-      Chasis: chasis.trim() || undefined,
-      Color: color.trim() || undefined,
-      FechaCompra: fechaCompra.trim() || undefined,
-      MontoCompra: value.trim() || undefined,
-      Vendido: vendido.trim() || undefined,
-    });
+    onFilterChange?.(getFilters({ MontoCompra: value }));
   };
 
   const changeVendido = (value: string) => {
     setVendido(value);
-    onFilterChange?.({
-      MarcaModelo: marcaModelo.trim() || undefined,
-      Ano: ano.trim() || undefined,
-      Motor: motor.trim() || undefined,
-      Chasis: chasis.trim() || undefined,
-      Color: color.trim() || undefined,
-      FechaCompra: fechaCompra.trim() || undefined,
-      MontoCompra: montoCompra.trim() || undefined,
-      Vendido: value.trim() || undefined,
-    });
+    onFilterChange?.(getFilters({ Vendido: value }));
+  };
+
+  const changeFechaVenta = (value: string) => {
+    setFechaVenta(value);
+    onFilterChange?.(getFilters({ FechaVenta: value }));
+  };
+
+  const changeMontoVenta = (value: string) => {
+    setMontoVenta(value);
+    onFilterChange?.(getFilters({ MontoVenta: value }));
   };
 
   return (
@@ -192,15 +160,22 @@ export default function VehiculosFilters({ loading, submitting, onReload, onCrea
           <Autocomplete freeSolo options={motorOptions} inputValue={motor} onInputChange={(_, v) => changeMotor(v)} renderInput={(params) => <TextField {...params} fullWidth label="Motor" size="small" />} />
           <Autocomplete freeSolo options={chasisOptions} inputValue={chasis} onInputChange={(_, v) => changeChasis(v)} renderInput={(params) => <TextField {...params} fullWidth label="Chasis" size="small" />} />
           <Autocomplete freeSolo options={colorOptions} inputValue={color} onInputChange={(_, v) => changeColor(v)} renderInput={(params) => <TextField {...params} fullWidth label="Color" size="small" />} />
-          <TextField fullWidth label="Fecha compra" size="small" value={fechaCompra} onChange={(e) => changeFechaCompra(e.target.value)} />
-          <TextField fullWidth label="Monto compra" size="small" value={montoCompra} onChange={(e) => changeMontoCompra(e.target.value)} />
+          <Autocomplete freeSolo options={fechaCompraOptions} inputValue={fechaCompra} onInputChange={(_, v) => changeFechaCompra(v)} renderInput={(params) => <TextField {...params} fullWidth label="Fecha compra" size="small" />} />
+          <Autocomplete freeSolo options={montoCompraOptions} inputValue={montoCompra} onInputChange={(_, v) => changeMontoCompra(v)} renderInput={(params) => <TextField {...params} fullWidth label="Monto compra" size="small" />} />
           <TextField select fullWidth label="Vendido" size="small" value={vendido} onChange={(e) => changeVendido(e.target.value)}>
             <MenuItem value="">Todos</MenuItem>
             <MenuItem value="Sí">Sí</MenuItem>
             <MenuItem value="No">No</MenuItem>
           </TextField>
+          <Autocomplete freeSolo options={fechaVentaOptions} inputValue={fechaVenta} onInputChange={(_, v) => changeFechaVenta(v)} renderInput={(params) => <TextField {...params} fullWidth label="Fecha venta" size="small" />} />
+          <Autocomplete freeSolo options={montoVentaOptions} inputValue={montoVenta} onInputChange={(_, v) => changeMontoVenta(v)} renderInput={(params) => <TextField {...params} fullWidth label="Monto venta" size="small" />} />
           <Box sx={{ textAlign: { xs: "left", md: "right" }, gridColumn: { lg: 5 } }}>
-            <Button size="small" variant="text" onClick={clearFilters} disabled={!marcaModelo.trim() && !ano.trim() && !motor.trim() && !chasis.trim() && !color.trim() && !fechaCompra.trim() && !montoCompra.trim() && !vendido.trim()}>
+            <Button
+              size="small"
+              variant="text"
+              onClick={clearFilters}
+              disabled={!marcaModelo.trim() && !ano.trim() && !motor.trim() && !chasis.trim() && !color.trim() && !fechaCompra.trim() && !montoCompra.trim() && !vendido.trim() && !fechaVenta.trim() && !montoVenta.trim()}
+            >
               Limpiar
             </Button>
           </Box>

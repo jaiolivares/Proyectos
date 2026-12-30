@@ -1,7 +1,7 @@
 import Container from "@mui/material/Container";
 import Stack from "@mui/material/Stack";
 import { useMemo, useState } from "react";
-import { formatDateLabel } from "../../components/vehiculos/shared/formatters";
+import { formatCurrency, formatDateLabel, toDateInputValue } from "../../components/vehiculos/shared/formatters";
 import VehiculoDeleteDialog from "../../components/vehiculos/vehiculos/VehiculoDeleteDialog";
 import VehiculoFormDialog from "../../components/vehiculos/vehiculos/VehiculoFormDialog";
 import VehiculosFilters, { VehiculoFilters } from "../../components/vehiculos/vehiculos/VehiculosFilters";
@@ -20,26 +20,31 @@ export default function MisVehiculos() {
   const [filters, setFilters] = useState<VehiculoFilters>({});
 
   const filteredVehiculos = useMemo(() => {
-    const fId = filters.Id ?? "";
     const fMarcaModelo = filters.MarcaModelo ?? "";
     const fAno = filters.Ano ?? "";
     const fMotor = filters.Motor ?? "";
     const fChasis = filters.Chasis ?? "";
     const fColor = filters.Color ?? "";
-    const fFecha = filters.FechaCompra ?? "";
-    const fMonto = (filters.MontoCompra ?? "").replace(/\D/g, "");
+    const fFechaCompra = filters.FechaCompra ?? "";
+    const fMontoCompra = (filters.MontoCompra ?? "").replace(/\D/g, "");
     const fVendido = filters.Vendido ?? "";
+    const fFechaVenta = filters.FechaVenta ?? "";
+    const fMontoVenta = (filters.MontoVenta ?? "").replace(/\D/g, "");
+
+    const matchesDate = (value: string | null | undefined, filter: string) => !filter || includesNormalized(formatDateLabel(value), filter) || includesNormalized(toDateInputValue(value), filter);
+    const matchesAmount = (value: number | null | undefined, filter: string) => !filter || includesNormalized(String(value ?? ""), filter) || includesNormalized(formatCurrency(value), filter.replace(/\D/g, ""));
 
     return vehiculos.filter((v) => {
-      if (fId && !includesNormalized(String(v.Id), fId)) return false;
       if (fMarcaModelo && !includesNormalized(`${v.Marca?.Marca ?? ""} ${v.Modelo?.Modelo ?? ""}`, fMarcaModelo)) return false;
       if (fAno && !includesNormalized(String(v.Ano), fAno)) return false;
       if (fMotor && !includesNormalized(v.NumeroMotor, fMotor)) return false;
       if (fChasis && !includesNormalized(v.NumeroChasis, fChasis)) return false;
       if (fColor && !includesNormalized(v.Color, fColor)) return false;
-      if (fFecha && !includesNormalized(formatDateLabel(v.FechaCompra), fFecha)) return false;
-      if (fMonto && !String(v.MontoCompra ?? "").includes(fMonto)) return false;
+      if (!matchesDate(v.FechaCompra, fFechaCompra)) return false;
+      if (!matchesAmount(v.MontoCompra, fMontoCompra)) return false;
       if (fVendido && (fVendido === "Sí") !== Boolean(v.Vendido)) return false;
+      if (!matchesDate(v.FechaVenta, fFechaVenta)) return false;
+      if (!matchesAmount(v.MontoVenta, fMontoVenta)) return false;
       return true;
     });
   }, [vehiculos, filters]);
@@ -49,6 +54,10 @@ export default function MisVehiculos() {
   const motorOptions = useMemo(() => Array.from(new Set(vehiculos.map((v) => v.NumeroMotor).filter(Boolean))), [vehiculos]);
   const chasisOptions = useMemo(() => Array.from(new Set(vehiculos.map((v) => v.NumeroChasis).filter(Boolean))), [vehiculos]);
   const colorOptions = useMemo(() => Array.from(new Set(vehiculos.map((v) => v.Color).filter(Boolean))), [vehiculos]);
+  const fechaCompraOptions = useMemo(() => Array.from(new Set(vehiculos.map((v) => formatDateLabel(v.FechaCompra)).filter((value) => value !== "-"))), [vehiculos]);
+  const montoCompraOptions = useMemo(() => Array.from(new Set(vehiculos.map((v) => formatCurrency(v.MontoCompra)).filter((value) => value !== "-"))), [vehiculos]);
+  const fechaVentaOptions = useMemo(() => Array.from(new Set(vehiculos.map((v) => formatDateLabel(v.FechaVenta)).filter((value) => value !== "-"))), [vehiculos]);
+  const montoVentaOptions = useMemo(() => Array.from(new Set(vehiculos.map((v) => formatCurrency(v.MontoVenta)).filter((value) => value !== "-"))), [vehiculos]);
 
   return (
     <Container sx={{ py: 4 }}>
@@ -66,6 +75,10 @@ export default function MisVehiculos() {
           motorOptions={motorOptions}
           chasisOptions={chasisOptions}
           colorOptions={colorOptions}
+          fechaCompraOptions={fechaCompraOptions}
+          montoCompraOptions={montoCompraOptions}
+          fechaVentaOptions={fechaVentaOptions}
+          montoVentaOptions={montoVentaOptions}
         />
 
         <VehiculosMessage vehiculos={filteredVehiculos} totalCount={vehiculos.length} loading={loading} error={error} success={success} onCloseSuccess={clearSuccess} onEdit={openEditForm} onDelete={openDeleteDialog} />

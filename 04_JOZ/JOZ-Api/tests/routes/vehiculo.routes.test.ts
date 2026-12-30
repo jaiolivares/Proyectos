@@ -164,6 +164,50 @@ describe("Vehiculo routes", () => {
     expect(response.body.Dato).toMatchObject({ Id: 9, Color: "Negro" });
   });
 
+  it("omite la validación de venta cuando Vendido es false", async () => {
+    actualizarVehiculoMock.mockResolvedValue({ Id: 9, Vendido: false });
+
+    const response = await request(buildApp()).patch("/api/vehiculo/actualizar/9").send({
+      IdMarcaModeloVehiculo: 1,
+      Ano: 2024,
+      NumeroMotor: "ABC123",
+      NumeroChasis: "XYZ987",
+      Color: "Negro",
+      FechaCompra: "03-02-2026",
+      MontoCompra: 15000000,
+      Vendido: false,
+      FechaVenta: null,
+      MontoVenta: null,
+    });
+
+    expect(actualizarVehiculoMock).toHaveBeenCalledWith(9, expect.objectContaining({
+      Vendido: false,
+      FechaVenta: null,
+      MontoVenta: null,
+    }));
+    expect(response.status).toBe(200);
+  });
+
+  it("valida fecha y monto de venta cuando Vendido es true", async () => {
+    const response = await request(buildApp()).patch("/api/vehiculo/actualizar/9").send({
+      IdMarcaModeloVehiculo: 1,
+      Ano: 2024,
+      NumeroMotor: "ABC123",
+      NumeroChasis: "XYZ987",
+      Color: "Negro",
+      FechaCompra: "03-02-2026",
+      MontoCompra: 15000000,
+      Vendido: true,
+      FechaVenta: "02-02-2026",
+      MontoVenta: "15000000",
+    });
+
+    expect(actualizarVehiculoMock).not.toHaveBeenCalled();
+    expect(response.status).toBe(400);
+    expect(response.body.Mensaje).toContain("FechaVenta debe ser posterior a FechaCompra");
+    expect(response.body.Mensaje).toContain("MontoVenta debe ser número entero");
+  });
+
   it("retorna 200 cuando elimina un vehículo existente", async () => {
     eliminarVehiculoMock.mockResolvedValue("OK");
 

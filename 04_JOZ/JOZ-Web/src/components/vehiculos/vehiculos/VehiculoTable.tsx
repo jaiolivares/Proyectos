@@ -23,7 +23,7 @@ type Props = {
 };
 
 export default function VehiculoTable({ vehiculos, totalCount, onEdit, onDelete }: Props) {
-  type SortField = "Id" | "Marca" | "Ano" | "NumeroMotor" | "NumeroChasis" | "Color" | "FechaCompra" | "MontoCompra" | "Vendido";
+  type SortField = "Id" | "Marca" | "Ano" | "NumeroMotor" | "Color" | "FechaCompra" | "MontoCompra" | "Vendido";
   const [sortField, setSortField] = useState<SortField | null>(null);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
 
@@ -59,17 +59,13 @@ export default function VehiculoTable({ vehiculos, totalCount, onEdit, onDelete 
           va = a.NumeroMotor ?? "";
           vb = b.NumeroMotor ?? "";
           break;
-        case "NumeroChasis":
-          va = a.NumeroChasis ?? "";
-          vb = b.NumeroChasis ?? "";
-          break;
         case "Color":
           va = a.Color ?? "";
           vb = b.Color ?? "";
           break;
         case "FechaCompra":
-          va = a.FechaCompra ?? "";
-          vb = b.FechaCompra ?? "";
+          va = Date.parse(a.FechaCompra);
+          vb = Date.parse(b.FechaCompra);
           break;
         case "MontoCompra":
           va = a.MontoCompra ?? 0;
@@ -119,17 +115,17 @@ export default function VehiculoTable({ vehiculos, totalCount, onEdit, onDelete 
             </TableCell>
             <TableCell>
               <TableSortLabel active={sortField === "NumeroMotor"} direction={sortField === "NumeroMotor" ? sortDirection : "asc"} onClick={() => handleSort("NumeroMotor")}>
-                Motor
-              </TableSortLabel>
-            </TableCell>
-            <TableCell>
-              <TableSortLabel active={sortField === "NumeroChasis"} direction={sortField === "NumeroChasis" ? sortDirection : "asc"} onClick={() => handleSort("NumeroChasis")}>
-                Chasis
+                Identificadores
               </TableSortLabel>
             </TableCell>
             <TableCell>
               <TableSortLabel active={sortField === "Color"} direction={sortField === "Color" ? sortDirection : "asc"} onClick={() => handleSort("Color")}>
                 Color
+              </TableSortLabel>
+            </TableCell>
+            <TableCell>
+              <TableSortLabel active={sortField === "Vendido"} direction={sortField === "Vendido" ? sortDirection : "asc"} onClick={() => handleSort("Vendido")}>
+                Vendido
               </TableSortLabel>
             </TableCell>
             <TableCell>
@@ -142,18 +138,13 @@ export default function VehiculoTable({ vehiculos, totalCount, onEdit, onDelete 
                 Monto compra
               </TableSortLabel>
             </TableCell>
-            <TableCell>
-              <TableSortLabel active={sortField === "Vendido"} direction={sortField === "Vendido" ? sortDirection : "asc"} onClick={() => handleSort("Vendido")}>
-                Vendido
-              </TableSortLabel>
-            </TableCell>
             <TableCell align="right">Acciones</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
           {sorted.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={10}>
+              <TableCell colSpan={9}>
                 <Typography color="text.secondary">
                   {typeof totalCount === "number" && totalCount > 0
                     ? "No hay vehículos que coincidan con los filtros aplicados. Ajusta o limpia los filtros para ver más resultados."
@@ -170,12 +161,20 @@ export default function VehiculoTable({ vehiculos, totalCount, onEdit, onDelete 
                   <Typography color="text.secondary">{item.Modelo?.Modelo}</Typography>
                 </TableCell>
                 <TableCell>{item.Ano}</TableCell>
-                <TableCell>{item.NumeroMotor}</TableCell>
-                <TableCell>{item.NumeroChasis}</TableCell>
+                <TableCell>
+                  <Typography variant="body2">Motor: {item.NumeroMotor}</Typography>
+                  <Typography variant="body2">Chasis: {item.NumeroChasis}</Typography>
+                </TableCell>
                 <TableCell>{item.Color}</TableCell>
-                <TableCell>{formatDateLabel(item.FechaCompra)}</TableCell>
-                <TableCell>{formatCurrency(item.MontoCompra)}</TableCell>
                 <TableCell>{item.Vendido ? "Sí" : "No"}</TableCell>
+                <TableCell>
+                  <Typography variant="body2">Compra: {formatDateLabel(item.FechaCompra)}</Typography>
+                  <Typography variant="body2">Venta: {formatDateLabel(item.FechaVenta)}</Typography>
+                </TableCell>
+                <TableCell>
+                  <Typography variant="body2">Compra: {formatCurrency(item.MontoCompra)}</Typography>
+                  <Typography variant="body2">Venta: {formatCurrency(item.MontoVenta)}</Typography>
+                </TableCell>
                 <TableCell align="right">
                   <Tooltip title="Editar vehículo">
                     <IconButton onClick={() => onEdit(item)} size="small">

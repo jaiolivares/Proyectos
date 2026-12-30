@@ -13,7 +13,7 @@ import { useEffect, useMemo, useState } from "react";
 import { MarcaModeloVehiculo } from "../../../models/vehiculos/marcaModeloVehiculo";
 import { Vehiculo, VehiculoPayload } from "../../../models/vehiculos/vehiculo";
 import { MarcaModeloVehiculoService } from "../../../services/vehiculos/marcaModeloVehiculo.service";
-import { toDateInputValue } from "../shared/formatters";
+import { formatIntegerInput, parseIntegerInput, toDateInputValue } from "../shared/formatters";
 
 type FormValues = {
   IdMarcaModeloVehiculo: string;
@@ -62,10 +62,10 @@ function mapVehiculoToFormValues(vehiculo?: Vehiculo | null): FormValues {
     NumeroChasis: vehiculo.NumeroChasis,
     Color: vehiculo.Color,
     FechaCompra: toDateInputValue(vehiculo.FechaCompra),
-    MontoCompra: String(vehiculo.MontoCompra),
+    MontoCompra: formatIntegerInput(vehiculo.MontoCompra),
     Vendido: vehiculo.Vendido,
     FechaVenta: toDateInputValue(vehiculo.FechaVenta),
-    MontoVenta: vehiculo.MontoVenta == null ? "" : String(vehiculo.MontoVenta),
+    MontoVenta: vehiculo.MontoVenta == null ? "" : formatIntegerInput(vehiculo.MontoVenta),
   };
 }
 
@@ -102,7 +102,11 @@ export default function VehiculoFormDialog({ open, mode, vehiculo, loading, onCl
   }, [open, relationService]);
 
   const handleChange = (field: keyof FormValues) => (event: React.ChangeEvent<HTMLInputElement>) => {
-    const value = field === "Vendido" ? event.target.checked : event.target.value;
+    const value = field === "Vendido"
+      ? event.target.checked
+      : field === "MontoCompra" || field === "MontoVenta"
+        ? formatIntegerInput(event.target.value)
+        : event.target.value;
     setFormValues((prev) => ({
       ...prev,
       [field]: value,
@@ -111,10 +115,12 @@ export default function VehiculoFormDialog({ open, mode, vehiculo, loading, onCl
 
   const relationId = Number(formValues.IdMarcaModeloVehiculo);
   const ano = Number(formValues.Ano);
-  const montoCompra = Number(formValues.MontoCompra);
-  const montoVenta = formValues.MontoVenta.trim() ? Number(formValues.MontoVenta) : null;
+  const montoCompra = parseIntegerInput(formValues.MontoCompra);
+  const montoVenta = formValues.MontoVenta.trim() ? parseIntegerInput(formValues.MontoVenta) : null;
   const selectedRelation = relations.find((option) => option.Id === relationId) ?? null;
-  const formIsInvalid = !selectedRelation || !Number.isInteger(ano) || !formValues.NumeroMotor.trim() || !formValues.NumeroChasis.trim() || !formValues.Color.trim() || !formValues.FechaCompra || Number.isNaN(montoCompra);
+  const fechaVentaIsInvalid = formValues.Vendido && (!formValues.FechaVenta || formValues.FechaVenta <= formValues.FechaCompra);
+  const montoVentaIsInvalid = formValues.Vendido && (montoVenta === null || Number.isNaN(montoVenta) || montoVenta <= 0);
+  const formIsInvalid = !selectedRelation || !Number.isInteger(ano) || !formValues.NumeroMotor.trim() || !formValues.NumeroChasis.trim() || !formValues.Color.trim() || !formValues.FechaCompra || !formValues.MontoCompra.trim() || Number.isNaN(montoCompra) || fechaVentaIsInvalid || montoVentaIsInvalid;
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -169,14 +175,36 @@ export default function VehiculoFormDialog({ open, mode, vehiculo, loading, onCl
             </Stack>
             <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
               <TextField label="Fecha compra" type="date" value={formValues.FechaCompra} onChange={handleChange("FechaCompra")} required fullWidth InputLabelProps={{ shrink: true }} />
-              <TextField label="Monto compra" type="number" value={formValues.MontoCompra} onChange={handleChange("MontoCompra")} required fullWidth inputProps={{ min: 0 }} />
+              <TextField label="Monto compra" type="text" value={formValues.MontoCompra} onChange={handleChange("MontoCompra")} required fullWidth inputProps={{ inputMode: "numeric" }} />
             </Stack>
             {mode === "edit" && (
               <>
                 <FormControlLabel control={<Checkbox checked={formValues.Vendido} onChange={handleChange("Vendido")} />} label="Vehículo vendido" />
                 <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
-                  <TextField label="Fecha venta" type="date" value={formValues.FechaVenta} onChange={handleChange("FechaVenta")} fullWidth InputLabelProps={{ shrink: true }} disabled={!formValues.Vendido} />
-                  <TextField label="Monto venta" type="number" value={formValues.MontoVenta} onChange={handleChange("MontoVenta")} fullWidth inputProps={{ min: 0 }} disabled={!formValues.Vendido} />
+                  <TextField
+                    label="Fecha venta"
+                    type="date"
+                    value={formValues.FechaVenta}
+                    onChange={handleChange("FechaVenta")}
+                    fullWidth
+                    required={formValues.Vendido}
+                    InputLabelProps={{ shrink: true }}
+                    disabled={!formValues.Vendido}
+                    error={fechaVentaIsInvalid}
+                    helperText={fechaVentaIsInvalid ? "La fecha de venta debe ser posterior a la fecha de compra" : undefined}
+                  />
+                  <TextField
+                    label="Monto venta"
+                    type="text"
+                    value={formValues.MontoVenta}
+                    onChange={handleChange("MontoVenta")}
+                    fullWidth
+                    required={formValues.Vendido}
+                    inputProps={{ inputMode: "numeric" }}
+                    disabled={!formValues.Vendido}
+                    error={montoVentaIsInvalid}
+                    helperText={montoVentaIsInvalid ? "El monto de venta debe ser un número entero mayor a 0" : undefined}
+                  />
                 </Stack>
               </>
             )}

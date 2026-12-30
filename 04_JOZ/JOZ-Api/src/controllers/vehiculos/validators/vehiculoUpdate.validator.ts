@@ -42,17 +42,23 @@ export function ValidataEstructuraUpdateBody(body: any): { valid: boolean; error
     errors.push("Vendido debe ser booleano");
   }
 
-  if (body.FechaVenta !== undefined) {
-    const fechaVenta = body.FechaVenta instanceof Date ? body.FechaVenta : new Date(body.FechaVenta);
-    if (isNaN(fechaVenta.getTime())) {
-      errors.push("FechaVenta no es una fecha válida");
-    } else if (body.FechaCompra && fechaVenta < new Date(body.FechaCompra)) {
-      errors.push("FechaVenta no puede ser anterior a FechaCompra");
+  if (body.Vendido === true) {
+    if (body.FechaVenta === undefined || body.FechaVenta === null) {
+      errors.push("FechaVenta es requerida");
+    } else {
+      const fechaVenta = body.FechaVenta instanceof Date ? body.FechaVenta : new Date(body.FechaVenta);
+      if (isNaN(fechaVenta.getTime())) {
+        errors.push("FechaVenta no es una fecha válida");
+      } else if (body.FechaCompra && fechaVenta <= new Date(body.FechaCompra)) {
+        errors.push("FechaVenta debe ser posterior a FechaCompra");
+      }
     }
-  }
 
-  if (body.MontoVenta !== undefined && (typeof body.MontoVenta !== "number" || Number.isNaN(body.MontoVenta))) {
-    errors.push("MontoVenta debe ser número");
+    if (body.MontoVenta !== undefined && (typeof body.MontoVenta !== "number" || !Number.isFinite(body.MontoVenta) || !Number.isInteger(body.MontoVenta))) {
+      errors.push("MontoVenta debe ser número entero");
+    } else if (body.MontoVenta === undefined || body.MontoVenta <= 0) {
+      errors.push("MontoVenta debe ser mayor a 0");
+    }
   }
 
   return { valid: errors.length === 0, errors: errors.length ? errors : undefined };
