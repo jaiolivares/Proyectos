@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { AuthController } from "../../controllers/auths/auth.controller";
+import { authMiddleware } from "../../middleware/auth.middleware";
 import { AuthCommandService } from "../../services/commands/auths/auth/auth.command.service";
 import { UsuarioQueryService } from "../../services/queries/usuarios/usuario/usuario.query.service";
 import { createRateLimiter } from "../../utils/rateLimiter";
@@ -16,6 +17,7 @@ const loginLimiter = createRateLimiter({
 });
 
 router.post("/login", loginLimiter, authController.login.bind(authController));
+router.get("/validate", authMiddleware, authController.validate.bind(authController));
 router.post("/refresh", loginLimiter, authController.refresh.bind(authController));
 
 export default router;

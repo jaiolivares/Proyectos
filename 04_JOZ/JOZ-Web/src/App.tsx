@@ -35,7 +35,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 }
 
 function MainRoutes() {
-  const { user } = useAuthContext();
+  const { user, initializing } = useAuthContext();
   const location = useLocation();
   const theme = useTheme();
   const isMdUp = useMediaQuery(theme.breakpoints.up("md"));
@@ -49,6 +49,10 @@ function MainRoutes() {
   useEffect(() => {
     setMobileSidebarOpen(false);
   }, [location.pathname]);
+
+  if (initializing) {
+    return <PageLoader label="Validando sesión..." />;
+  }
 
   const routes = (
     <Suspense fallback={<PageLoader label="Cargando página..." />}>

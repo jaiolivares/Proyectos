@@ -17,23 +17,29 @@ describe("useAuth", () => {
     token: "token-123",
   };
 
-  it("carga el usuario almacenado al iniciar", () => {
+  it("carga el usuario almacenado al iniciar", async () => {
     window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
 
     const authService: IAuthService = {
       login: vi.fn(),
+      validateSession: vi.fn().mockResolvedValue(true),
     };
 
     const { result } = renderHook(() => useAuth(authService));
 
+    expect(result.current.initializing).toBe(true);
+
+    await waitFor(() => {
+      expect(result.current.initializing).toBe(false);
+    });
     expect(result.current.user).toEqual(user);
-    expect(result.current.loading).toBe(false);
-    expect(result.current.error).toBeNull();
+    expect(authService.validateSession).toHaveBeenCalledOnce();
   });
 
   it("persiste el usuario despues de login exitoso", async () => {
     const authService: IAuthService = {
       login: vi.fn().mockResolvedValue(user),
+      validateSession: vi.fn().mockResolvedValue(true),
     };
 
     const { result } = renderHook(() => useAuth(authService));
@@ -51,6 +57,7 @@ describe("useAuth", () => {
   it("expone el error de login y mantiene loading consistente", async () => {
     const authService: IAuthService = {
       login: vi.fn().mockRejectedValue(new Error("Credenciales invalidas")),
+      validateSession: vi.fn().mockResolvedValue(true),
     };
 
     const { result } = renderHook(() => useAuth(authService));
@@ -69,6 +76,7 @@ describe("useAuth", () => {
   it("logout limpia usuario, error y storage", async () => {
     const authService: IAuthService = {
       login: vi.fn().mockResolvedValue(user),
+      validateSession: vi.fn().mockResolvedValue(true),
     };
 
     const { result } = renderHook(() => useAuth(authService));
@@ -83,6 +91,24 @@ describe("useAuth", () => {
 
     expect(result.current.user).toBeNull();
     expect(result.current.error).toBeNull();
+    expect(window.localStorage.getItem(AUTH_STORAGE_KEY)).toBeNull();
+  });
+
+  it("descarta la sesión almacenada cuando el token ya no es válido", async () => {
+    window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
+
+    const authService: IAuthService = {
+      login: vi.fn(),
+      validateSession: vi.fn().mockResolvedValue(false),
+    };
+
+    const { result } = renderHook(() => useAuth(authService));
+
+    await waitFor(() => {
+      expect(result.current.initializing).toBe(false);
+    });
+
+    expect(result.current.user).toBeNull();
     expect(window.localStorage.getItem(AUTH_STORAGE_KEY)).toBeNull();
   });
 });

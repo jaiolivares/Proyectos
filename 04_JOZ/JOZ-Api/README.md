@@ -31,17 +31,23 @@ El proyecto sigue una arquitectura modular, organizando el código en diferentes
    ```
    cd JOZ-Api
    ```
-3. Instala las dependencias:
+3. Instala las dependencias (esto también genera el cliente de Prisma):
    ```
    npm install
    ```
 
 ## Uso
-Para iniciar la aplicación, ejecuta el siguiente comando:
+Para iniciar la aplicación en modo desarrollo, ejecuta:
 ```
+npm run dev
+```
+El comando debe ejecutarse desde la carpeta `JOZ-Api`. La API estará disponible en `http://localhost:3000` (o el puerto configurado en las variables de entorno).
+
+Para compilar y ejecutar la versión de producción:
+```
+npm run build
 npm start
 ```
-La API estará disponible en `http://localhost:3000` (o el puerto configurado en las variables de entorno).
 
 ## Tipos de vehículo
 

@@ -50,4 +50,21 @@ describe("AuthService", () => {
 
     await expect(service.login(payload)).rejects.toThrow("Respuesta invalida");
   });
+
+  it("valida la sesión almacenada contra la API", async () => {
+    const httpClient = {
+      get: vi.fn().mockResolvedValue({
+        data: {
+          EjecucionCorrecta: true,
+          Mensaje: "Token válido",
+          Dato: true,
+        },
+      }),
+    };
+
+    const service = new AuthService(httpClient as any);
+
+    await expect(service.validateSession()).resolves.toBe(true);
+    expect(httpClient.get).toHaveBeenCalledWith("/auth/validate");
+  });
 });

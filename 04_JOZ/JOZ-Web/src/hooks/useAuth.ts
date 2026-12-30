@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AUTH_STORAGE_KEY, LoginRequest, User } from "../models/auths/user";
 import { AuthService, IAuthService } from "../services/auths/auth.service";
 
@@ -37,6 +37,40 @@ export function useAuth(authService: IAuthService = new AuthService()) {
   const [user, setUser] = useState<User | null>(() => loadStoredUser());
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [initializing, setInitializing] = useState(() => Boolean(user));
+
+  useEffect(() => {
+    if (!user) {
+      setInitializing(false);
+      return;
+    }
+
+    let active = true;
+
+    authService
+      .validateSession()
+      .then((isValid) => {
+        if (active && !isValid) {
+          setUser(null);
+          persistUser(null);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setUser(null);
+          persistUser(null);
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setInitializing(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const login = async (payload: LoginRequest) => {
     setLoading(true);
@@ -60,5 +94,5 @@ export function useAuth(authService: IAuthService = new AuthService()) {
     persistUser(null);
   };
 
-  return { user, loading, error, login, logout };
+  return { user, initializing, loading, error, login, logout };
 }

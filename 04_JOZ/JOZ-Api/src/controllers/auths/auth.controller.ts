@@ -25,6 +25,10 @@ export class AuthController {
     return res.status(200).json(respuestaOk<LoginResponseDto>(result, "Login exitoso"));
   }
 
+  public validate(_req: Request, res: Response<Respuesta<boolean>>): Response<Respuesta<boolean>> {
+    return res.status(200).json(respuestaOk<boolean>(true, "Token válido"));
+  }
+
   public async refresh(req: Request<{}, {}, { accestoken: string }>, res: Response<Respuesta<{ token: string }>>): Promise<Response<Respuesta<{ token: string }>>> {
     const { accestoken } = req.body;
     if (!accestoken) {

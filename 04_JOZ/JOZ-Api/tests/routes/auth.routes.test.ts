@@ -1,5 +1,7 @@
 import express from "express";
+import jwt from "jsonwebtoken";
 import request from "supertest";
+import config from "../../src/config";
 
 const loginMock = jest.fn();
 
@@ -87,5 +89,34 @@ describe("Auth routes", () => {
         EstaActivo: true,
       },
     });
+  });
+
+  it("valida un token vigente", async () => {
+    const token = jwt.sign({ Id: 1 }, config.jwt.secret);
+
+    const response = await request(buildApp()).get("/api/auth/validate").set("Authorization", `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      EjecucionCorrecta: true,
+      Mensaje: "Token válido",
+      Dato: true,
+    });
+  });
+
+  it("rechaza un token inválido al validar la sesión", async () => {
+    const response = await request(buildApp()).get("/api/auth/validate").set("Authorization", "Bearer invalido");
+
+    expect(response.status).toBe(401);
+    expect(response.body.EjecucionCorrecta).toBe(false);
+  });
+
+  it("rechaza un token expirado al validar la sesión", async () => {
+    const token = jwt.sign({ Id: 1 }, config.jwt.secret, { expiresIn: -1 });
+
+    const response = await request(buildApp()).get("/api/auth/validate").set("Authorization", `Bearer ${token}`);
+
+    expect(response.status).toBe(401);
+    expect(response.body.EjecucionCorrecta).toBe(false);
   });
 });

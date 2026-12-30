@@ -9,6 +9,7 @@ type LoginApiPayload = {
 
 export interface IAuthService {
   login(payload: LoginRequest): Promise<User>;
+  validateSession(): Promise<boolean>;
 }
 
 export class AuthService implements IAuthService {
@@ -26,5 +27,14 @@ export class AuthService implements IAuthService {
       ...authData.usuario,
       token: authData.token,
     };
+  }
+
+  async validateSession(): Promise<boolean> {
+    const resp = await this.httpClient.get<ApiResponse<boolean>>("/auth/validate");
+    if (resp.data.EjecucionCorrecta !== true || resp.data.Dato !== true) {
+      return false;
+    }
+
+    return true;
   }
 }
