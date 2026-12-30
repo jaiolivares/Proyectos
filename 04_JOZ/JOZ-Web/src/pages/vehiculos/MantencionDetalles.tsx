@@ -24,6 +24,7 @@ export default function MantencionDetalles() {
   const { items, loading, submitting, error, success, formMode, formOpen, selectedItem, deleteTarget, loadItems, openCreateForm, openEditForm, closeForm, openDeleteDialog, closeDeleteDialog, submitForm, confirmDelete, clearSuccess } =
     useMantencionDetallesCrud(undefined, mantencionId ?? undefined);
   const visibleItems = mantencionId == null ? items : items.filter((item) => item.IdMantencion === mantencionId);
+  const editing = formOpen && formMode === "edit" && selectedItem;
 
   return (
     <Container sx={{ py: 4 }}>
@@ -45,18 +46,23 @@ export default function MantencionDetalles() {
               description="Crea, edita, elimina y recarga detalles de mantención desde los endpoints protegidos de JOZ-Api."
               createLabel="Agregar detalle"
               loading={loading}
-              submitting={submitting}
+              submitting={submitting || formOpen}
               onReload={() => void loadItems()}
               onCreate={openCreateForm}
             />
             <CrudContent loading={loading} error={error} success={success} loadingLabel="Cargando detalles de mantención..." onCloseSuccess={clearSuccess}>
-              <MantencionDetalleTable items={visibleItems} onEdit={openEditForm} onDelete={openDeleteDialog} />
+              <MantencionDetalleTable
+                items={visibleItems}
+                onEdit={openEditForm}
+                onDelete={openDeleteDialog}
+                editRow={editing ? { item: editing, submitting, onSubmit: submitForm, onCancel: closeForm } : undefined}
+              />
             </CrudContent>
           </>
         )}
       </Stack>
 
-      <MantencionDetalleFormDialog open={formOpen} mode={formMode} item={selectedItem} mantencionId={mantencionId ?? undefined} loading={submitting} onClose={closeForm} onSubmit={submitForm} />
+      <MantencionDetalleFormDialog open={formOpen && formMode === "create"} mode={formMode} item={selectedItem} mantencionId={mantencionId ?? undefined} loading={submitting} onClose={closeForm} onSubmit={submitForm} />
 
       <DeleteDialog
         open={Boolean(deleteTarget)}

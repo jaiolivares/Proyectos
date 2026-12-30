@@ -35,3 +35,20 @@ export function formatCurrency(value?: number | null) {
     maximumFractionDigits: 0,
   }).format(value);
 }
+
+export function formatSeparadorDeMiles(value?: number | null) {
+  if (value == null) {
+    return "-";
+  }
+
+  return new Intl.NumberFormat("es-CL", { maximumFractionDigits: 0 }).format(value);
+}
+
+export function formatIntegerInput(value: string | number) {
+  const digits = String(value).replace(/\D/g, "");
+  return digits ? new Intl.NumberFormat("es-CL", { maximumFractionDigits: 0 }).format(Number(digits)) : "";
+}
+
+export function parseIntegerInput(value: string) {
+  return Number(value.replace(/\D/g, ""));
+}

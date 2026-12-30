@@ -13,7 +13,7 @@ import { Taller } from "../../../models/vehiculos/taller";
 import { Vehiculo } from "../../../models/vehiculos/vehiculo";
 import { TallerService } from "../../../services/vehiculos/taller.service";
 import { VehiculoService } from "../../../services/vehiculos/vehiculo.service";
-import { toDateInputValue } from "../shared/formatters";
+import { formatIntegerInput, parseIntegerInput, toDateInputValue } from "../shared/formatters";
 
 type FormValues = {
   IdVehiculo: string;
@@ -55,7 +55,7 @@ function mapMantencionToFormValues(mantencion?: Mantencion | null): FormValues {
     Fecha: toDateInputValue(mantencion.Fecha),
     IdTaller: String(mantencion.IdTaller),
     Servicio: mantencion.Servicio,
-    MontoTotal: String(mantencion.MontoTotal),
+    MontoTotal: formatIntegerInput(mantencion.MontoTotal),
     Kilometraje: mantencion.Kilometraje == null ? "" : String(mantencion.Kilometraje),
     Boleta: mantencion.Boleta ?? "",
   };
@@ -106,12 +106,13 @@ export default function MantencionFormDialog({ open, mode, mantencion, userId, l
 
   const vehiculoId = Number(formValues.IdVehiculo);
   const tallerId = Number(formValues.IdTaller);
-  const montoTotal = Number(formValues.MontoTotal);
+  const montoTotal = parseIntegerInput(formValues.MontoTotal);
   const kilometraje = formValues.Kilometraje.trim() ? Number(formValues.Kilometraje) : null;
   const selectedVehiculo = vehiculos.find((option) => option.Id === vehiculoId) ?? null;
   const selectedTaller = talleres.find((option) => option.Id === tallerId) ?? null;
   const createIsMissingUser = mode === "create" && !userId;
-  const formIsInvalid = !selectedVehiculo || !selectedTaller || !formValues.Fecha || !formValues.Servicio.trim() || Number.isNaN(montoTotal) || createIsMissingUser;
+  const formIsInvalid =
+    !selectedVehiculo || !selectedTaller || !formValues.Fecha || !formValues.Servicio.trim() || !formValues.MontoTotal.trim() || Number.isNaN(montoTotal) || createIsMissingUser;
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -168,7 +169,14 @@ export default function MantencionFormDialog({ open, mode, mantencion, userId, l
             />
             <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
               <TextField label="Fecha" type="date" value={formValues.Fecha} onChange={handleChange("Fecha")} required fullWidth InputLabelProps={{ shrink: true }} />
-              <TextField label="Monto total" type="number" value={formValues.MontoTotal} onChange={handleChange("MontoTotal")} required fullWidth inputProps={{ min: 0 }} />
+              <TextField
+                label="Monto total"
+                value={formValues.MontoTotal}
+                onChange={(event) => setFormValues((prev) => ({ ...prev, MontoTotal: formatIntegerInput(event.target.value) }))}
+                required
+                fullWidth
+                slotProps={{ htmlInput: { inputMode: "numeric" } }}
+              />
             </Stack>
             <TextField label="Servicio" value={formValues.Servicio} onChange={handleChange("Servicio")} required fullWidth />
             <Stack direction={{ xs: "column", md: "row" }} spacing={2}>

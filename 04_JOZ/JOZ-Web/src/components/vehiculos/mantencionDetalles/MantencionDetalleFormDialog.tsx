@@ -11,6 +11,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Mantencion } from "../../../models/vehiculos/mantencion";
 import { MantencionDetalle, MantencionDetallePayload } from "../../../models/vehiculos/mantencionDetalle";
 import { MantencionService } from "../../../services/vehiculos/mantencion.service";
+import { formatIntegerInput, parseIntegerInput } from "../shared/formatters";
 
 type FormValues = {
   IdMantencion: string;
@@ -46,7 +47,7 @@ function mapItemToFormValues(item?: MantencionDetalle | null): FormValues {
     IdMantencion: String(item.IdMantencion),
     Producto: item.Producto,
     DetalleProducto: item.DetalleProducto,
-    Monto: String(item.Monto),
+    Monto: formatIntegerInput(item.Monto),
   };
 }
 
@@ -94,9 +95,9 @@ export default function MantencionDetalleFormDialog({ open, mode, item, mantenci
   };
 
   const mantencionId = Number(formValues.IdMantencion);
-  const monto = Number(formValues.Monto);
+  const monto = parseIntegerInput(formValues.Monto);
   const selectedMantencion = mantenciones.find((option) => option.Id === mantencionId) ?? null;
-  const formIsInvalid = !selectedMantencion || !formValues.Producto.trim() || !formValues.DetalleProducto.trim() || Number.isNaN(monto);
+  const formIsInvalid = !selectedMantencion || !formValues.Producto.trim() || !formValues.DetalleProducto.trim() || !formValues.Monto.trim() || Number.isNaN(monto);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -137,7 +138,14 @@ export default function MantencionDetalleFormDialog({ open, mode, item, mantenci
             />
             <TextField label="Producto" value={formValues.Producto} onChange={handleChange("Producto")} required fullWidth />
             <TextField label="Detalle del producto" value={formValues.DetalleProducto} onChange={handleChange("DetalleProducto")} required fullWidth multiline minRows={3} />
-            <TextField label="Monto" type="number" value={formValues.Monto} onChange={handleChange("Monto")} required fullWidth inputProps={{ min: 0 }} />
+            <TextField
+              label="Monto"
+              value={formValues.Monto}
+              onChange={(event) => setFormValues((prev) => ({ ...prev, Monto: formatIntegerInput(event.target.value) }))}
+              required
+              fullWidth
+              slotProps={{ htmlInput: { inputMode: "numeric" } }}
+            />
           </Stack>
         </DialogContent>
         <DialogActions>

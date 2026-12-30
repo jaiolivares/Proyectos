@@ -3,7 +3,7 @@ import Stack from "@mui/material/Stack";
 import { useMemo, useState } from "react";
 import TallerDeleteDialog from "../../components/vehiculos/talleres/TallerDeleteDialog";
 import TallerFormDialog from "../../components/vehiculos/talleres/TallerFormDialog";
-import TalleresFilters from "../../components/vehiculos/talleres/TalleresFilters.tsx";
+import TalleresFilters from "../../components/vehiculos/talleres/TalleresFilters";
 import TalleresMessage from "../../components/vehiculos/talleres/TalleresMessage";
 import TalleresPageHeader from "../../components/vehiculos/talleres/TalleresPageHeader";
 import { useAuthContext } from "../../contexts/AuthContext";

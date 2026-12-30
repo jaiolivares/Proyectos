@@ -14,7 +14,7 @@ import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import { useMemo, useState } from "react";
 import { Mantencion } from "../../../models/vehiculos/mantencion";
-import { formatCurrency, formatDateLabel } from "../shared/formatters";
+import { formatCurrency, formatDateLabel, formatSeparadorDeMiles } from "../shared/formatters";
 
 type Props = {
   mantenciones: Mantencion[];
@@ -91,12 +91,12 @@ export default function MantencionTable({ mantenciones, totalCount, onEdit, onDe
                 Servicio
               </TableSortLabel>
             </TableCell>
-            <TableCell>
+            <TableCell align="right">
               <TableSortLabel active={sortField === "MontoTotal"} direction={sortField === "MontoTotal" ? sortDirection : "asc"} onClick={() => handleSort("MontoTotal")}>
                 Monto total
               </TableSortLabel>
             </TableCell>
-            <TableCell>Kilometraje</TableCell>
+            <TableCell align="right">Kilometraje</TableCell>
             <TableCell align="right">Acciones</TableCell>
           </TableRow>
         </TableHead>
@@ -124,8 +124,8 @@ export default function MantencionTable({ mantenciones, totalCount, onEdit, onDe
                   <Typography color="text.primary">{mantencion.Taller?.Nombre || "Taller sin descripción"}</Typography>
                 </TableCell>
                 <TableCell>{mantencion.Servicio}</TableCell>
-                <TableCell>{formatCurrency(mantencion.MontoTotal)}</TableCell>
-                <TableCell>{mantencion.Kilometraje ?? "-"}</TableCell>
+                <TableCell align="right">{formatCurrency(mantencion.MontoTotal)}</TableCell>
+                <TableCell align="right">{formatSeparadorDeMiles(mantencion.Kilometraje)}</TableCell>
                 <TableCell align="right">
                   <Tooltip title="Ver detalles">
                     <IconButton aria-label="Ver detalles" onClick={() => onViewDetails(mantencion)} size="small">

@@ -136,10 +136,18 @@ export default function LeftSidebar({ variant = "permanent", open: mobileOpen = 
                           const label = it.label;
                           const route = it.route;
                           const itemTarget = `${basePath}/${route}`;
+                          const content = <ListItemText primary={open || isTemporary ? label : ""} />;
+
                           return (
-                            <ListItemButton key={route} sx={{ pl: 4 }} component={clickable ? RouterLink : undefined} to={clickable ? itemTarget : undefined} onClick={clickable ? handleNavigate : undefined} selected={isActivePath(itemTarget)}>
-                              <ListItemText primary={open || isTemporary ? label : ""} />
-                            </ListItemButton>
+                            clickable ? (
+                              <ListItemButton key={route} sx={{ pl: 4 }} component={RouterLink} to={itemTarget} onClick={handleNavigate} selected={isActivePath(itemTarget)}>
+                                {content}
+                              </ListItemButton>
+                            ) : (
+                              <ListItemButton key={route} sx={{ pl: 4 }} selected={isActivePath(itemTarget)}>
+                                {content}
+                              </ListItemButton>
+                            )
                           );
                         })}
                       </List>
@@ -148,17 +156,18 @@ export default function LeftSidebar({ variant = "permanent", open: mobileOpen = 
                 ) : (
                   (() => {
                     const target = titleRoute === baseSegment ? basePath : `${basePath}/${titleRoute}`;
-                    return (
-                      <ListItemButton
-                        component={clickable ? RouterLink : undefined}
-                        to={clickable ? target : undefined}
-                        onClick={clickable ? handleNavigate : undefined}
-                        selected={isActivePath(target)}
-                        sx={{
-                          bgcolor: isActivePath(target) ? "rgba(0,0,0,0.08)" : "transparent",
-                        }}
-                      >
-                        <ListItemText primary={open || isTemporary ? titleLabel : ""} />
+                    const content = <ListItemText primary={open || isTemporary ? titleLabel : ""} />;
+                    const sx = {
+                      bgcolor: isActivePath(target) ? "rgba(0,0,0,0.08)" : "transparent",
+                    };
+
+                    return clickable ? (
+                      <ListItemButton component={RouterLink} to={target} onClick={handleNavigate} selected={isActivePath(target)} sx={sx}>
+                        {content}
+                      </ListItemButton>
+                    ) : (
+                      <ListItemButton selected={isActivePath(target)} sx={sx}>
+                        {content}
                       </ListItemButton>
                     );
                   })()

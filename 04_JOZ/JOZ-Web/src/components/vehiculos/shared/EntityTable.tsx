@@ -10,7 +10,7 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
-import { ReactNode } from "react";
+import { Fragment, ReactNode } from "react";
 import { CrudEntity } from "../../../models/vehiculos/crud";
 
 export interface EntityTableColumn<TItem> {
@@ -30,9 +30,10 @@ interface Props<TItem extends CrudEntity> {
   onDelete: (item: TItem) => void;
   firstRow?: ReactNode;
   actionsDisabled?: boolean;
+  renderItemRow?: (item: TItem) => ReactNode | null;
 }
 
-export default function EntityTable<TItem extends CrudEntity>({ items, columns, emptyText, editLabel, deleteLabel, onEdit, onDelete, firstRow, actionsDisabled }: Props<TItem>) {
+export default function EntityTable<TItem extends CrudEntity>({ items, columns, emptyText, editLabel, deleteLabel, onEdit, onDelete, firstRow, actionsDisabled, renderItemRow }: Props<TItem>) {
   return (
     <TableContainer component={Paper} elevation={0} variant="outlined" sx={{ width: "100%", overflowX: "auto" }}>
       <Table sx={{ minWidth: "max-content" }}>
@@ -55,27 +56,35 @@ export default function EntityTable<TItem extends CrudEntity>({ items, columns, 
               </TableCell>
             </TableRow>
           ) : (
-            items.map((item) => (
-              <TableRow key={item.Id} hover>
-                {columns.map((column) => (
-                  <TableCell key={column.key} align={column.align}>
-                    {column.render(item)}
-                  </TableCell>
-                ))}
-                <TableCell align="right">
-                  <Tooltip title={editLabel}>
-                    <IconButton onClick={() => onEdit(item)} size="small" disabled={actionsDisabled}>
-                      <EditOutlinedIcon fontSize="small" />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip title={deleteLabel}>
-                    <IconButton onClick={() => onDelete(item)} size="small" color="error" disabled={actionsDisabled}>
-                      <DeleteOutlineIcon fontSize="small" />
-                    </IconButton>
-                  </Tooltip>
-                </TableCell>
-              </TableRow>
-            ))
+            items.map((item) => {
+              const customRow = renderItemRow?.(item);
+
+              return (
+                <Fragment key={item.Id}>
+                  {customRow ?? (
+                    <TableRow hover>
+                      {columns.map((column) => (
+                        <TableCell key={column.key} align={column.align}>
+                          {column.render(item)}
+                        </TableCell>
+                      ))}
+                      <TableCell align="right">
+                        <Tooltip title={editLabel}>
+                          <IconButton onClick={() => onEdit(item)} size="small" disabled={actionsDisabled}>
+                            <EditOutlinedIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title={deleteLabel}>
+                          <IconButton onClick={() => onDelete(item)} size="small" color="error" disabled={actionsDisabled}>
+                            <DeleteOutlineIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </Fragment>
+              );
+            })
           )}
         </TableBody>
       </Table>
