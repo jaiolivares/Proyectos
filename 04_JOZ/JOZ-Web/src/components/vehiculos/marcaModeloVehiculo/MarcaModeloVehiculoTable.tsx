@@ -87,11 +87,11 @@ export default function MarcaModeloVehiculoTable({ asociaciones, totalCount, onE
                 <TableCell>{asociacion.Id}</TableCell>
                 <TableCell>
                   <Typography color="text.primary">{asociacion.Marca?.Descripcion || asociacion.Marca?.Marca || `Marca #${asociacion.IdMarca}`}</Typography>
-                  <Typography color="text.secondary">{asociacion.Marca?.Marca ? `${asociacion.Marca.Marca}` : `#${asociacion.IdMarca}`}</Typography>
+                  <Typography color="text.secondary">{asociacion.Marca?.Marca ? `${asociacion.Marca.Marca} · #${asociacion.IdMarca}` : `#${asociacion.IdMarca}`}</Typography>
                 </TableCell>
                 <TableCell>
                   <Typography color="text.primary">{asociacion.Modelo?.Descripcion || asociacion.Modelo?.Modelo || `Modelo #${asociacion.IdModelo}`}</Typography>
-                  <Typography color="text.secondary">{asociacion.Modelo?.Modelo ? `${asociacion.Modelo.Modelo}` : `#${asociacion.IdModelo}`}</Typography>
+                  <Typography color="text.secondary">{asociacion.Modelo?.Modelo ? `${asociacion.Modelo.Modelo} · #${asociacion.IdModelo}` : `#${asociacion.IdModelo}`}</Typography>
                 </TableCell>
                 <TableCell align="right">
                   <Tooltip title="Editar asociación">

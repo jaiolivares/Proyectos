@@ -79,7 +79,7 @@ describe("Mantenciones", () => {
     input("Id usuario", "4");
     input("Servicio", "aceite");
     expect(screen.getAllByRole("row")).toHaveLength(2);
-    expect(screen.getByText("Toyota Yaris")).toBeInTheDocument();
+    expect(within(screen.getByRole("table")).getByText("Toyota Yaris")).toBeInTheDocument();
   }, 20000);
 
   it("abre los detalles en un modal y crea un detalle para la mantención seleccionada", async () => {

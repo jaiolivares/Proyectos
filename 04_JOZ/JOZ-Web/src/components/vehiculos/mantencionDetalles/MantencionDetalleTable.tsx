@@ -54,7 +54,7 @@ function FormRow({
   const [detalle, setDetalle] = useState(item?.DetalleProducto ?? "");
   const [monto, setMonto] = useState(item ? formatIntegerInput(item.Monto) : "");
   const montoValue = parseIntegerInput(monto);
-  const invalid = !producto.trim() || !detalle.trim() || !monto.trim() || !Number.isFinite(montoValue);
+  const invalid = !producto.trim() || !detalle.trim() || !monto.trim() || monto.startsWith("-") || !Number.isFinite(montoValue) || montoValue < 0;
 
   return (
     <TableRow>
@@ -72,9 +72,10 @@ function FormRow({
           slotProps={{ htmlInput: { inputMode: "numeric", style: { textAlign: "right" } } }}
           value={monto}
           onChange={(event) => {
-            const value = formatIntegerInput(event.target.value);
+            const rawValue = event.target.value;
+            const value = rawValue.startsWith("-") ? rawValue : formatIntegerInput(rawValue);
             setMonto(value);
-            onMontoChange?.(value ? parseIntegerInput(value) : null);
+            onMontoChange?.(value && !value.startsWith("-") ? parseIntegerInput(value) : null);
           }}
           disabled={submitting}
         />
